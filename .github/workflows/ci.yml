@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tesla_ci?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix apps/api ci
+      - run: npm --prefix apps/api run prisma:generate
+      - run: npm --prefix apps/api run type-check
+      - run: npm --prefix apps/api run lint
+      - run: npm --prefix apps/api run test
+      - run: npm --prefix apps/api run build
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix apps/web ci
+      - run: npm --prefix apps/web run type-check
+      - run: npm --prefix apps/web run lint
+      - run: npm --prefix apps/web run build

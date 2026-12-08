@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Environment & Secrets (NEVER commit real env files)
+.env
+.env.*
+!.env.example
+
+# Local Private Uploads (KYC documents, etc.)
+uploads/
+apps/api/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Keys & Certificates
+*.pem
+
+# Testing
+coverage/
+.nyc_output/
+
+# Turbo
+.turbo/
+
+# Prisma generated artifacts
+apps/api/prisma/generated/
+
+# TypeScript & Next.js generated types
+*.tsbuildinfo
+apps/web/next-env.d.ts
+.vercel
