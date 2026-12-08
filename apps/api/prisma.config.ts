@@ -9,13 +9,17 @@ if (!process.env.DATABASE_URL) {
   }
 }
 
-if (!process.env.DATABASE_URL) {
+const isGenerateOnly = process.argv.includes('generate');
+
+if (!process.env.DATABASE_URL && !isGenerateOnly) {
   throw new Error('DATABASE_URL environment variable is required for Prisma');
 }
 
 export default defineConfig({
   earlyAccess: true,
   datasource: {
-    url: process.env.DATABASE_URL,
+    url:
+      process.env.DATABASE_URL ||
+      'postgresql://postgres:postgres@localhost:5432/prisma_generate',
   },
 });

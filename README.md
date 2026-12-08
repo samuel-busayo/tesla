@@ -111,7 +111,7 @@ This monorepo is configured for a hybrid production setup using your hosted Supa
 
 1. **Database (Supabase):** Configured for hosted TLS via `apps/api/src/database/pg-pool.config.ts`. Ensure `schema.prisma`, `apps/api/prisma/ledger-invariants.sql`, and `apps/api/prisma/seed.ts` have been applied to your Supabase project.
 2. **Backend (`apps/api` on Render / Railway — Native Node.js):**
-   - Connect `https://github.com/techverse-sam/tesla` and set **Root Directory** to `apps/api` (or deploy via `render.yaml` Blueprint at repo root; `healthCheckPath: /health`).
+   - Connect `https://github.com/samuel-busayo/tesla` and set **Root Directory** to `apps/api` (or deploy via `render.yaml` Blueprint at repo root; `healthCheckPath: /health`).
    - Build Command: `npm ci --include=dev && npm run prisma:generate && npm run build`
    - Start Command: `npm run start`
    - Required env vars on the API host:
@@ -122,7 +122,7 @@ This monorepo is configured for a hybrid production setup using your hosted Supa
      - `FRONTEND_URL` & `ALLOWED_ORIGINS` (your live Vercel URL, e.g. `https://your-app.vercel.app`)
      - `PLATFORM_CURRENCY=USD`, `EMAIL_PROVIDER=console` (or `sendgrid` + `SENDGRID_API_KEY`)
 3. **Frontend (`apps/web` on Vercel):**
-   - Import `https://github.com/techverse-sam/tesla` into Vercel and set **Root Directory** to `apps/web` (leave **Include source files outside of the Root Directory** enabled so `@investcore/*` packages resolve cleanly).
+   - Import `https://github.com/samuel-busayo/tesla` into Vercel and set **Root Directory** to `apps/web` (leave **Include source files outside of the Root Directory** enabled so `@investcore/*` packages resolve cleanly).
    - Set Environment Variables in Vercel **before** deploying (Next.js bakes `NEXT_PUBLIC_API_URL` and `rewrites()` at build time):
      - `API_UPSTREAM_URL` = your live API origin (e.g. `https://tesla-invest-api.onrender.com`) — enables the built-in same-origin `/api/v1/*` proxy in `apps/web/next.config.ts` so `HttpOnly` refresh cookies work without cross-origin restrictions.
      - `NEXT_PUBLIC_API_URL` = `/api/v1`

@@ -86,7 +86,11 @@ async function bootstrap() {
     logger.log(`Swagger docs available at http://localhost:${port}/api/docs`);
   }
 
-  await app.listen(port, '0.0.0.0');
+  if (process.env.VERCEL) {
+    await app.listen(port);
+  } else {
+    await app.listen(port, '0.0.0.0');
+  }
   logger.log(`🚀 Tesla Invest API running on port ${port} (/api/v1)`);
 }
 

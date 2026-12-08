@@ -1,7 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import { timingSafeEqualHex } from '../../common/utils/crypto.util';
@@ -35,14 +36,36 @@ const ALLOWED_SIGNATURES: Array<{ mime: string; ext: string; match: (buf: Buffer
 
 @Injectable()
 export class StorageService {
+  private readonly logger = new Logger(StorageService.name);
   private readonly baseDir: string;
   private readonly signingSecret: string;
 
   constructor(private readonly config: ConfigService) {
     const rawPath = this.config.get<string>('STORAGE_LOCAL_PATH', './uploads');
-    this.baseDir = path.resolve(process.cwd(), rawPath);
+    const configuredDir = path.resolve(process.cwd(), rawPath);
+    const tmpFallbackDir = path.join(os.tmpdir(), 'tesla-invest-uploads');
+
+    if (process.env.VERCEL && !configuredDir.startsWith(os.tmpdir())) {
+      fs.mkdirSync(tmpFallbackDir, { recursive: true });
+      this.baseDir = tmpFallbackDir;
+      this.logger.warn(`Serverless environment detected; storing ephemeral files under ${tmpFallbackDir}`);
+    } else {
+      try {
+        fs.mkdirSync(configuredDir, { recursive: true });
+        this.baseDir = configuredDir;
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+          fs.mkdirSync(tmpFallbackDir, { recursive: true });
+          this.baseDir = tmpFallbackDir;
+          this.logger.warn(`Read-only filesystem at ${configuredDir}; falling back to ${tmpFallbackDir}`);
+        } else {
+          throw err;
+        }
+      }
+    }
+
     this.signingSecret = this.config.getOrThrow<string>('COOKIE_SECRET');
-    fs.mkdirSync(this.baseDir, { recursive: true });
   }
 
   detectSafeMime(buffer: Buffer): { mime: string; ext: string } {
