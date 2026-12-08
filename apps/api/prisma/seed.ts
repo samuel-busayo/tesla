@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import * as bcrypt from 'bcryptjs';
 import * as fs from 'fs';
 import * as path from 'path';
+import { buildPgPoolConfig } from '../src/database/pg-pool.config';
 
 if (!process.env.DATABASE_URL) {
   const envPath = path.resolve(process.cwd(), '.env');
@@ -17,7 +18,7 @@ if (!connectionString) {
   throw new Error('DATABASE_URL environment variable is required to run seed.ts');
 }
 
-const pool = new Pool({ connectionString });
+const pool = new Pool(buildPgPoolConfig(connectionString));
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 

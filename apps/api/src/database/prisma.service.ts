@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/commo
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
+import { buildPgPoolConfig } from './pg-pool.config';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -13,7 +14,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     if (!connectionString) {
       throw new Error('DATABASE_URL environment variable is required');
     }
-    const pool = new Pool({ connectionString });
+    const pool = new Pool(buildPgPoolConfig(connectionString));
     const adapter = new PrismaPg(pool);
     super({ adapter });
     this.pool = pool;
