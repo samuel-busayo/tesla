@@ -53,6 +53,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
         status = HttpStatus.NOT_FOUND;
         code = 'NOT_FOUND';
         message = 'Requested resource was not found';
+      } else {
+        this.logger.error(
+          `Unhandled Prisma error (${exception.code}): ${exception.message}`,
+          exception.stack,
+          `${request.method} ${request.url} [${requestId}]`,
+        );
       }
     } else if (exception instanceof Error) {
       this.logger.error(
