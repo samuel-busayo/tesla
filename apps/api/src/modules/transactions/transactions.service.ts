@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { LedgerTransactionType, Prisma } from '@prisma/client';
-import PDFDocument from 'pdfkit';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { PrismaService } from '../../database/prisma.service';
 import { bigIntToNumber } from '../../common/utils/money.util';
 import { paginated } from '../../common/interceptors/transform.interceptor';
@@ -118,6 +118,12 @@ export class TransactionsService {
     return header + rows.join('\n');
   }
 
+  private sanitizePdfText(value: string): string {
+    return value
+      .replace(/₦/g, 'NGN ')
+      .replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014]/g, ' ');
+  }
+
   async exportPdf(userId: string, q: TransactionFilterQuery): Promise<Buffer> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -125,49 +131,89 @@ export class TransactionsService {
     });
     const result = await this.listUserTransactions(userId, { ...q, page: 1, limit: 250 });
 
-    return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ margin: 40, size: 'A4' });
-      const chunks: Buffer[] = [];
-      doc.on('data', (c: Buffer) => chunks.push(c));
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
+    const pdfDoc = await PDFDocument.create();
+    const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-      doc.fontSize(18).fillColor('#E82127').text('TESLA INVEST — ACCOUNT STATEMENT', { align: 'left' });
-      doc.moveDown(0.5);
-      doc
-        .fontSize(10)
-        .fillColor('#333333')
-        .text(
-          `Investor: ${user?.profile?.firstName ?? ''} ${user?.profile?.lastName ?? ''} (${user?.email ?? ''})`,
-        );
-      doc.text(`Generated: ${new Date().toISOString()}`);
-      doc.text(`Currency Filter: ${q.currency || 'ALL'} | Records: ${result.items.length}`);
-      doc.moveDown(1);
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
+    const margin = 40;
+    let page = pdfDoc.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - margin;
 
-      doc.fontSize(9).fillColor('#000000');
-      for (const tx of result.items) {
-        const major = (tx.amount / 100).toFixed(2);
-        const sign = tx.direction === 'IN' ? '+' : '-';
-        doc
-          .font('Helvetica-Bold')
-          .text(`${tx.createdAt.toISOString().slice(0, 10)}  |  ${tx.reference}  |  ${sign}${tx.currency} ${major}  [${tx.status}]`);
-        doc.font('Helvetica').fillColor('#555555').text(`   ${tx.type} — ${tx.description}`);
-        doc.fillColor('#000000').moveDown(0.3);
+    const ensureSpace = (needed: number) => {
+      if (y - needed < margin) {
+        page = pdfDoc.addPage([pageWidth, pageHeight]);
+        y = pageHeight - margin;
       }
+    };
 
-      if (result.items.length === 0) {
-        doc.text('No transactions found for the selected period.');
-      }
-
-      doc.moveDown(1.5);
-      doc
-        .fontSize(8)
-        .fillColor('#777777')
-        .text(
-          'Portfolio Demonstration Platform — Generated from immutable double-entry ledger entries.',
-        );
-      doc.end();
+    page.drawText('TESLA INVEST — ACCOUNT STATEMENT', {
+      x: margin,
+      y,
+      size: 16,
+      font: fontBold,
+      color: rgb(0.91, 0.13, 0.15),
     });
+    y -= 24;
+
+    const investorLine = this.sanitizePdfText(
+      `Investor: ${user?.profile?.firstName ?? ''} ${user?.profile?.lastName ?? ''} (${user?.email ?? ''})`,
+    );
+    page.drawText(investorLine, { x: margin, y, size: 10, font: fontRegular, color: rgb(0.2, 0.2, 0.2) });
+    y -= 14;
+    page.drawText(`Generated: ${new Date().toISOString()}`, {
+      x: margin,
+      y,
+      size: 10,
+      font: fontRegular,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    y -= 14;
+    page.drawText(`Currency Filter: ${q.currency || 'ALL'} | Records: ${result.items.length}`, {
+      x: margin,
+      y,
+      size: 10,
+      font: fontRegular,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    y -= 24;
+
+    for (const tx of result.items) {
+      ensureSpace(34);
+      const major = (tx.amount / 100).toFixed(2);
+      const sign = tx.direction === 'IN' ? '+' : '-';
+      const headerLine = this.sanitizePdfText(
+        `${tx.createdAt.toISOString().slice(0, 10)}  |  ${tx.reference}  |  ${sign}${tx.currency} ${major}  [${tx.status}]`,
+      );
+      page.drawText(headerLine, { x: margin, y, size: 9, font: fontBold, color: rgb(0, 0, 0) });
+      y -= 12;
+
+      const detailLine = this.sanitizePdfText(`   ${tx.type} — ${tx.description || ''}`).slice(0, 105);
+      page.drawText(detailLine, { x: margin, y, size: 8.5, font: fontRegular, color: rgb(0.33, 0.33, 0.33) });
+      y -= 16;
+    }
+
+    if (result.items.length === 0) {
+      page.drawText('No transactions found for the selected period.', {
+        x: margin,
+        y,
+        size: 10,
+        font: fontRegular,
+        color: rgb(0.2, 0.2, 0.2),
+      });
+      y -= 20;
+    }
+
+    ensureSpace(24);
+    y -= 10;
+    page.drawText(
+      'Generated from immutable double-entry ledger entries — Tesla Invest.',
+      { x: margin, y, size: 8, font: fontRegular, color: rgb(0.45, 0.45, 0.45) },
+    );
+
+    const bytes = await pdfDoc.save();
+    return Buffer.from(bytes);
   }
 }
 
