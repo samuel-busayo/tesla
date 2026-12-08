@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Request, Response } from 'express';
+import { CookieOptions, Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -34,15 +34,31 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
-  private setRefreshCookie(res: Response, token: string) {
+  private getRefreshCookieOptions(includeMaxAge: boolean): CookieOptions {
     const isProd = this.config.get<string>('NODE_ENV') === 'production';
-    res.cookie('refreshToken', token, {
+    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    const appUrl = this.config.get<string>('APP_URL', 'http://localhost:4000');
+
+    let isCrossOrigin = false;
+    try {
+      isCrossOrigin = new URL(frontendUrl).origin !== new URL(appUrl).origin;
+    } catch {
+      isCrossOrigin = false;
+    }
+
+    const sameSite: CookieOptions['sameSite'] = isProd && isCrossOrigin ? 'none' : 'lax';
+
+    return {
       httpOnly: true,
       secure: isProd,
-      sameSite: isProd ? 'strict' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite,
       path: '/api/v1/auth',
-    });
+      ...(includeMaxAge ? { maxAge: 7 * 24 * 60 * 60 * 1000 } : {}),
+    };
+  }
+
+  private setRefreshCookie(res: Response, token: string) {
+    res.cookie('refreshToken', token, this.getRefreshCookieOptions(true));
   }
 
   @Public()
@@ -131,7 +147,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     await this.authService.logout(user.sessionId, user.jti, user.sub, user.email, req.ip);
-    res.clearCookie('refreshToken', { path: '/api/v1/auth' });
+    res.clearCookie('refreshToken', this.getRefreshCookieOptions(false));
     return { message: 'Logged out successfully' };
   }
 

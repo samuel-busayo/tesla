@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: tesla-invest-api
+    runtime: node
+    rootDir: apps/api
+    buildCommand: npm ci --include=dev && npm run prisma:generate && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: EMAIL_PROVIDER
+        value: console
+      - key: EMAIL_FROM_ADDRESS
+        value: noreply@teslainvest.local
+      - key: EMAIL_FROM_NAME
+        value: Tesla Invest
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: STORAGE_LOCAL_PATH
+        value: ./uploads
+      - key: KYC_PROVIDER
+        value: manual
+      - key: PLATFORM_CURRENCY
+        value: USD

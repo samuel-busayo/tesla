@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
@@ -11,13 +12,15 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
 
+  app.set('trust proxy', 1);
+
   const configService = app.get(ConfigService);
-  const port = configService.get<number>('APP_PORT', 4000);
+  const port = Number(process.env.PORT) || configService.get<number>('APP_PORT', 4000);
   const allowedOrigins = configService
     .get<string>('ALLOWED_ORIGINS', 'http://localhost:3000')
     .split(',')
@@ -31,13 +34,13 @@ async function bootstrap() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       contentSecurityPolicy: isProd
         ? {
-            directives: {
-              defaultSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'"],
-              imgSrc: ["'self'", 'data:', 'blob:'],
-              scriptSrc: ["'self'"],
-            },
-          }
+          directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            imgSrc: ["'self'", 'data:', 'blob:'],
+            scriptSrc: ["'self'"],
+          },
+        }
         : false,
     }),
   );
@@ -83,8 +86,8 @@ async function bootstrap() {
     logger.log(`Swagger docs available at http://localhost:${port}/api/docs`);
   }
 
-  await app.listen(port);
-  logger.log(`🚀 Tesla Invest API running on http://localhost:${port}/api/v1`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`🚀 Tesla Invest API running on port ${port} (/api/v1)`);
 }
 
 bootstrap();
