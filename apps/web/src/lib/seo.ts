@@ -30,9 +30,20 @@ export function buildPageMetadata({
   noIndex = false,
 }: PageMetaOptions): Metadata {
   const fullTitle = `${title} | ${SITE_NAME}`;
+  const ogImages = [
+    {
+      url: '/opengraph-image',
+      width: 1200,
+      height: 630,
+      alt: DEFAULT_TITLE,
+    },
+  ];
 
   return {
-    title,
+    title: {
+      default: fullTitle,
+      template: `%s | ${SITE_NAME}`,
+    },
     description,
     alternates: { canonical: path },
     openGraph: {
@@ -42,11 +53,13 @@ export function buildPageMetadata({
       title: fullTitle,
       description,
       url: path,
+      images: ogImages,
     },
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
+      images: ['/twitter-image'],
     },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
   };
