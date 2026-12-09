@@ -47,7 +47,7 @@ import { ReferralsModule } from './modules/referrals/referrals.module';
       ],
     }),
 
-    ScheduleModule.forRoot(),
+    ...(process.env.VERCEL || process.env.NODE_ENV === 'test' ? [] : [ScheduleModule.forRoot()]),
 
     // Core infrastructure
     DatabaseModule,

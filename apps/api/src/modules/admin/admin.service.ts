@@ -27,7 +27,7 @@ export class AdminService {
     private readonly products: InvestmentProductsService,
     private readonly investments: InvestmentsService,
     private readonly storage: StorageService,
-  ) {}
+  ) { }
 
   async getOverview() {
     const [
@@ -98,12 +98,12 @@ export class AdminService {
       ...(status && status !== 'ALL' ? { status: status as UserStatus } : {}),
       ...(search
         ? {
-            OR: [
-              { email: { contains: search, mode: 'insensitive' } },
-              { profile: { firstName: { contains: search, mode: 'insensitive' } } },
-              { profile: { lastName: { contains: search, mode: 'insensitive' } } },
-            ],
-          }
+          OR: [
+            { email: { contains: search, mode: 'insensitive' } },
+            { profile: { firstName: { contains: search, mode: 'insensitive' } } },
+            { profile: { lastName: { contains: search, mode: 'insensitive' } } },
+          ],
+        }
         : {}),
     };
 
@@ -671,16 +671,18 @@ export class AdminService {
   }
 
   async runScheduledMaturities(adminId: string, adminEmail: string) {
-    const res = await this.investments.settleDueInvestments();
-    await this.investments.captureDailySnapshots();
+    const settled = await this.investments.settleDueInvestments();
+    const recurring = await this.investments.processRecurringPlans();
+    const snapshots = await this.investments.captureDailySnapshots();
+    const summary = { ...settled, ...recurring, ...snapshots };
     await this.audit.log({
       actorId: adminId,
       actorEmail: adminEmail,
       action: 'ADMIN.JOBS_EXECUTED',
       module: 'admin',
-      metadata: res,
+      metadata: summary,
     });
-    return res;
+    return summary;
   }
 
   getProductsAdmin() {

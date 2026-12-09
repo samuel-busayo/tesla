@@ -1,6 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nestjs",
-  "buildCommand": "npx prisma generate && npm run build"
+  "buildCommand": "npx prisma generate && npm run build",
+  "schedules": {
+    "hourly-investment-settlements": {
+      "schedule": "0 * * * *",
+      "path": "/api/v1/internal/schedules/hourly",
+      "requestMethod": "POST"
+    },
+    "daily-portfolio-snapshots": {
+      "schedule": "0 1 * * *",
+      "path": "/api/v1/internal/schedules/daily",
+      "requestMethod": "POST"
+    }
+  }
 }
-

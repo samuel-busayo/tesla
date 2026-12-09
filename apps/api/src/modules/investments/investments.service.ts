@@ -668,6 +668,7 @@ export class InvestmentsService {
     });
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
+    let snapshotCount = 0;
 
     for (const u of users) {
       for (const currency of SUPPORTED_CURRENCIES) {
@@ -716,8 +717,11 @@ export class InvestmentsService {
             snapshotDate: today,
           },
         });
+        snapshotCount++;
       }
     }
+
+    return { snapshotCount };
   }
 
   @Cron(CronExpression.EVERY_HOUR)
@@ -726,6 +730,9 @@ export class InvestmentsService {
       where: { status: 'ACTIVE', nextRunAt: { lte: new Date() } },
       take: 25,
     });
+
+    let executedCount = 0;
+    let skippedCount = 0;
 
     for (const plan of duePlans) {
       try {
@@ -742,10 +749,14 @@ export class InvestmentsService {
             nextRunAt: this.computeNextRunDate(plan.nextRunAt, plan.frequency),
           },
         });
+        executedCount++;
       } catch (err) {
+        skippedCount++;
         this.logger.warn(`Recurring plan ${plan.id} skipped: ${(err as Error).message}`);
       }
     }
+
+    return { executedCount, skippedCount };
   }
 
   private computeNextRunDate(base: Date, frequency: string): Date {

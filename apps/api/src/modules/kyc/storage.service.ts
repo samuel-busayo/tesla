@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { get, put } from '@vercel/blob';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -34,38 +35,61 @@ const ALLOWED_SIGNATURES: Array<{ mime: string; ext: string; match: (buf: Buffer
   },
 ];
 
+type StorageDriver = 'local' | 'vercel_blob';
+
 @Injectable()
 export class StorageService {
   private readonly logger = new Logger(StorageService.name);
-  private readonly baseDir: string;
+  private readonly driver: StorageDriver;
+  private readonly baseDir: string = '';
+  private readonly blobToken?: string;
   private readonly signingSecret: string;
 
   constructor(private readonly config: ConfigService) {
-    const rawPath = this.config.get<string>('STORAGE_LOCAL_PATH', './uploads');
+    const provider = this.config.get<string>('STORAGE_PROVIDER', 'local');
+    const blobToken = this.config.get<string>('BLOB_READ_WRITE_TOKEN');
+
+    if (provider === 'vercel_blob') {
+      if (!blobToken) {
+        throw new Error('BLOB_READ_WRITE_TOKEN is required when STORAGE_PROVIDER=vercel_blob');
+      }
+      this.driver = 'vercel_blob';
+      this.blobToken = blobToken;
+      this.logger.log('Using persistent Vercel Private Blob storage for KYC documents');
+    } else if (process.env.VERCEL && blobToken) {
+      this.driver = 'vercel_blob';
+      this.blobToken = blobToken;
+      this.logger.log('Serverless Vercel Blob token detected; using persistent Vercel Private Blob storage');
+    } else {
+      this.driver = 'local';
+      this.baseDir = this.initLocalDirectory(this.config.get<string>('STORAGE_LOCAL_PATH', './uploads'));
+    }
+
+    this.signingSecret = this.config.getOrThrow<string>('COOKIE_SECRET');
+  }
+
+  private initLocalDirectory(rawPath: string): string {
     const configuredDir = path.resolve(process.cwd(), rawPath);
     const tmpFallbackDir = path.join(os.tmpdir(), 'tesla-invest-uploads');
 
     if (process.env.VERCEL && !configuredDir.startsWith(os.tmpdir())) {
       fs.mkdirSync(tmpFallbackDir, { recursive: true });
-      this.baseDir = tmpFallbackDir;
-      this.logger.warn(`Serverless environment detected; storing ephemeral files under ${tmpFallbackDir}`);
-    } else {
-      try {
-        fs.mkdirSync(configuredDir, { recursive: true });
-        this.baseDir = configuredDir;
-      } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code;
-        if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
-          fs.mkdirSync(tmpFallbackDir, { recursive: true });
-          this.baseDir = tmpFallbackDir;
-          this.logger.warn(`Read-only filesystem at ${configuredDir}; falling back to ${tmpFallbackDir}`);
-        } else {
-          throw err;
-        }
-      }
+      this.logger.warn(`Serverless environment detected without Blob token; storing ephemeral files under ${tmpFallbackDir}`);
+      return tmpFallbackDir;
     }
 
-    this.signingSecret = this.config.getOrThrow<string>('COOKIE_SECRET');
+    try {
+      fs.mkdirSync(configuredDir, { recursive: true });
+      return configuredDir;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+        fs.mkdirSync(tmpFallbackDir, { recursive: true });
+        this.logger.warn(`Read-only filesystem at ${configuredDir}; falling back to ${tmpFallbackDir}`);
+        return tmpFallbackDir;
+      }
+      throw err;
+    }
   }
 
   detectSafeMime(buffer: Buffer): { mime: string; ext: string } {
@@ -91,17 +115,48 @@ export class StorageService {
 
     const detected = this.detectSafeMime(buffer);
     const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, '');
-    const dir = path.join(this.baseDir, safeFolder);
-    fs.mkdirSync(dir, { recursive: true });
+    if (!safeFolder) {
+      throw new BadRequestException('Invalid storage folder');
+    }
 
     const filename = `${uuidv4()}.${detected.ext}`;
     const fileKey = `${safeFolder}/${filename}`;
+
+    if (this.driver === 'vercel_blob') {
+      const blob = await put(fileKey, buffer, {
+        access: 'private',
+        contentType: detected.mime,
+        addRandomSuffix: false,
+        token: this.blobToken,
+      });
+      return { fileKey: blob.pathname, mimeType: detected.mime };
+    }
+
+    const dir = path.join(this.baseDir, safeFolder);
+    fs.mkdirSync(dir, { recursive: true });
     await fs.promises.writeFile(path.join(this.baseDir, fileKey), buffer);
 
     return { fileKey, mimeType: detected.mime };
   }
 
   async readPrivateFile(fileKey: string): Promise<Buffer> {
+    if (!fileKey || fileKey.includes('..') || path.isAbsolute(fileKey)) {
+      throw new ForbiddenException('Invalid file path');
+    }
+
+    if (this.driver === 'vercel_blob') {
+      const blobKey = fileKey.replace(/\\/g, '/').replace(/^\/+/, '');
+      const result = await get(blobKey, {
+        access: 'private',
+        token: this.blobToken,
+        useCache: false,
+      });
+      if (!result || result.statusCode !== 200 || !result.stream) {
+        throw new NotFoundException('Stored document file not found');
+      }
+      return this.streamToBuffer(result.stream);
+    }
+
     const normalized = path.normalize(fileKey).replace(/^(\.\.(\/|\\|$))+/, '');
     const fullPath = path.resolve(this.baseDir, normalized);
     if (!fullPath.startsWith(this.baseDir)) {
@@ -111,6 +166,14 @@ export class StorageService {
       throw new NotFoundException('Stored document file not found');
     }
     return fs.promises.readFile(fullPath);
+  }
+
+  private async streamToBuffer(stream: ReadableStream<Uint8Array>): Promise<Buffer> {
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of stream as unknown as AsyncIterable<Uint8Array>) {
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
   }
 
   createSignedUrl(docId: string, ttlSeconds = 900): string {
@@ -138,4 +201,3 @@ export class StorageService {
       .digest('hex');
   }
 }
-
