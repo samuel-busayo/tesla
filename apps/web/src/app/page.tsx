@@ -96,7 +96,7 @@ export default function TeslaLandingPage() {
       toast('Inquiry logged successfully. Our advisory desk will respond shortly.', 'success');
       setContactForm({ name: '', email: '', topic: 'General Investment Inquiry', message: '' });
     } catch {
-      toast('Please provide a valid name, email, and message (10+ characters), and ensure the API database is seeded.', 'error');
+      toast('Please provide a valid name, email, and message (10+ characters) and try again.', 'error');
     } finally {
       setSendingContact(false);
     }
@@ -266,8 +266,8 @@ export default function TeslaLandingPage() {
                       type="button"
                       onClick={() => setHorizon(h)}
                       className={`px-3 py-1 rounded-lg text-xs font-bold ${horizon === h
-                          ? 'bg-[#E82127] text-white'
-                          : 'bg-[#18181E] text-zinc-400 border border-zinc-800 hover:text-white'
+                        ? 'bg-[#E82127] text-white'
+                        : 'bg-[#18181E] text-zinc-400 border border-zinc-800 hover:text-white'
                         }`}
                     >
                       {h}
@@ -471,27 +471,27 @@ export default function TeslaLandingPage() {
               ))}
             </div>
 
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-[#18181E] to-[#121216] border border-zinc-800 space-y-2.5 text-xs">
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-[#18181E] to-[#121216] border border-zinc-800 space-y-3 text-xs">
               <div className="text-[10px] font-black text-[#E82127] uppercase tracking-wider">
-                Portfolio Reviewer Credentials
+                Investor Portal Access
               </div>
               <p className="text-zinc-400 text-[11px] leading-relaxed">
-                Explore the full investor dashboard, multi-currency FX wallet, and admin audit console once the database is seeded:
+                Sign in to manage USD, EUR, GBP, and NGN wallets, submit KYC documents, and track active curated mandates in real time.
               </p>
-              <div className="p-3 rounded-xl bg-[#0A0A0C] border border-zinc-800 space-y-1 font-mono text-[11px]">
-                <div className="text-zinc-300">
-                  <span className="text-zinc-500">Investor:</span> investor@teslainvest.local
-                </div>
-                <div className="text-zinc-400">
-                  <span className="text-zinc-500">Password:</span> Investor@123!
-                </div>
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <Link
+                  href="/login"
+                  className="block w-full text-center py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 font-bold text-white hover:bg-zinc-800"
+                >
+                  Go to Login →
+                </Link>
+                <Link
+                  href="/register"
+                  className="block w-full text-center py-2.5 rounded-xl bg-[#E82127] font-bold text-white hover:bg-[#C4181D]"
+                >
+                  Create Account
+                </Link>
               </div>
-              <Link
-                href="/login"
-                className="block w-full text-center py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 font-bold text-white hover:bg-zinc-800"
-              >
-                Go to Login →
-              </Link>
             </div>
           </div>
         </div>

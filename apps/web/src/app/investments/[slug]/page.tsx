@@ -85,7 +85,7 @@ export default function FundDetailPage() {
       return;
     }
     if (fund.isFallback) {
-      setError('Showcase catalog is in preview mode. Push and seed the PostgreSQL database before submitting live ledger subscriptions.');
+      setError('This fund mandate is currently unavailable for live allocation. Please refresh or choose an active fund.');
       return;
     }
 

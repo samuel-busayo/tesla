@@ -117,7 +117,7 @@ export default function FaqPage() {
         <div className="p-6 sm:p-8 rounded-3xl bg-[#121216] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-              <ShieldCheck size={15} /> Need Direct Compliance or Reviewer Support?
+              <ShieldCheck size={15} /> Need Direct Compliance or Account Support?
             </div>
             <h3 className="text-lg font-extrabold text-white">Submit an Inquiry to Investor Relations</h3>
             <p className="text-xs text-zinc-400">

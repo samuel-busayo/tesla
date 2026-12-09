@@ -29,7 +29,6 @@ function LoginInner() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -98,8 +97,6 @@ function LoginInner() {
       toast('Failed to resend verification email', 'error');
     }
   };
-
-  const showDemoQuickFill = process.env.NODE_ENV !== 'production';
 
   return (
     <div className="min-h-screen bg-[#0A0A0C] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
@@ -181,7 +178,7 @@ function LoginInner() {
                   id="email"
                   type="email"
                   {...register('email')}
-                  placeholder="investor@teslainvest.local"
+                  placeholder="you@example.com"
                   className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-4 py-3 focus:outline-none focus:border-[#E82127]"
                 />
                 {errors.email && <p className="text-[11px] text-[#FF3B41]">{errors.email.message}</p>}
@@ -224,36 +221,6 @@ function LoginInner() {
                 <ArrowRight size={18} />
               </button>
             </form>
-          )}
-
-          {showDemoQuickFill && !twoFactorToken && (
-            <div className="pt-2 border-t border-zinc-800 space-y-2">
-              <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">
-                Portfolio Demo Quick-Fill (Dev Only)
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setValue('email', 'investor@teslainvest.local');
-                    setValue('password', 'Investor@123!');
-                  }}
-                  className="px-3 py-2 rounded-xl bg-[#18181E] border border-zinc-800 hover:border-zinc-600 text-[11px] font-semibold text-zinc-200"
-                >
-                  Fill Demo Investor
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setValue('email', 'admin@teslainvest.local');
-                    setValue('password', 'Admin@123456!');
-                  }}
-                  className="px-3 py-2 rounded-xl bg-[#18181E] border border-zinc-800 hover:border-zinc-600 text-[11px] font-semibold text-zinc-200"
-                >
-                  Fill Demo Admin
-                </button>
-              </div>
-            </div>
           )}
 
           <div className="p-3 rounded-xl bg-[#18181E] border border-zinc-800/80 flex items-center gap-2.5 text-[11px] text-zinc-400">

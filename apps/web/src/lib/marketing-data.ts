@@ -681,8 +681,8 @@ export const FAQ_ITEMS = [
   },
   {
     category: 'Ledger & Platform Architecture',
-    q: 'How can I test the platform as a portfolio reviewer?',
-    a: 'You can sign in immediately on /login after seeding the database using the demo Investor account (`investor@teslainvest.local` / `Investor@123!`) or the Super Admin account (`admin@teslainvest.local` / `Admin@123456!`). Sandbox deposits let you test instant wallet funding without real money.',
+    q: 'How do I fund my multi-currency wallet and open a position?',
+    a: 'Register an account on /register, complete email and KYC verification, fund any supported wallet (USD, EUR, GBP, or NGN) from your dashboard, and subscribe to eligible curated mandates on /investments.',
   },
 ];
 

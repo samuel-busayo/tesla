@@ -127,18 +127,19 @@ export default function TeslaContactPage() {
             <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-3 text-xs">
               <div className="flex items-center gap-2 font-extrabold text-white">
                 <KeyRound size={16} className="text-[#E82127]" />
-                Portfolio Reviewer Seeded Logins
+                Investor Portal &amp; Onboarding
               </div>
               <p className="text-zinc-400 leading-relaxed">
-                Test both the Investor submission flow and Admin operational dashboard after seeding the database:
+                Existing account holders can sign in directly to review allocations, upload verification documents, and manage multi-currency wallets.
               </p>
-              <div className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 font-mono text-[11px] space-y-1">
-                <div className="text-zinc-300">Investor: investor@teslainvest.local / Investor@123!</div>
-                <div className="text-zinc-300">Admin: admin@teslainvest.local / Admin@123456!</div>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <Link href="/login" className="inline-block text-[#E82127] font-bold hover:underline">
+                  Open Sign In Page →
+                </Link>
+                <Link href="/register" className="inline-block text-zinc-300 font-semibold hover:text-white">
+                  Create Account
+                </Link>
               </div>
-              <Link href="/login" className="inline-block text-[#E82127] font-bold hover:underline">
-                Open Sign In Page →
-              </Link>
             </div>
           </div>
 
