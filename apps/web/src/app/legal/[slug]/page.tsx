@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { ArrowLeft, FileCheck2 } from 'lucide-react';
 import { MarketingNavbar } from '../../components/marketing-navbar';
 import { MarketingFooter } from '../../components/marketing-footer';
+import { buildPageMetadata } from '../../../lib/seo';
 
 const LEGAL_DOCS: Record<
   string,
@@ -107,6 +109,20 @@ const POLICY_TABS = [
   { slug: 'risk-disclosure', label: 'Risk Disclosure' },
   { slug: 'aml', label: 'AML & KYC Policy' },
 ];
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const doc = LEGAL_DOCS[slug] || LEGAL_DOCS['terms'];
+  return buildPageMetadata({
+    title: doc.title,
+    description: `${doc.title} (${doc.version}) — Tesla Invest platform compliance, ledger governance, and investor disclosures.`,
+    path: `/legal/${LEGAL_DOCS[slug] ? slug : 'terms'}`,
+  });
+}
 
 export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

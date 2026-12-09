@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import {
   ShieldCheck,
   Wallet,
@@ -14,6 +15,14 @@ import { MarketingNavbar } from '../components/marketing-navbar';
 import { MarketingFooter } from '../components/marketing-footer';
 import { PageHero } from '../../components/marketing-ui';
 import { KYC_TIER_SPECS, LEDGER_FLOW_STAGES } from '../../lib/marketing-data';
+import { buildPageMetadata } from '../../lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'How It Works',
+  description:
+    'Understand Tesla Invest KYC verification tiers, multi-currency wallet funding, curated fund subscription terms, and immutable PostgreSQL double-entry ledger governance.',
+  path: '/how-it-works',
+});
 
 const STEPS = [
   {
