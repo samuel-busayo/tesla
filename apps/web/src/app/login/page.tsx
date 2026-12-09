@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { Eye, EyeOff, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react';
 import { loginSchema } from '../../lib/validation';
 import { TeslaBrandLogo } from '../components/tesla-brand-logo';
+import { AuthBackHomeLink } from '../components/auth-back-link';
 import { useAuth } from '../../components/auth-provider';
 import { ApiClientError, apiRequest } from '../../lib/api-client';
 
@@ -99,10 +100,12 @@ function LoginInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#E82127]/10 blur-[150px] pointer-events-none rounded-full" />
+    <div className="min-h-dvh bg-[#0A0A0C] text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,90vw)] h-[min(500px,90vw)] bg-[#E82127]/10 blur-[150px] pointer-events-none rounded-full" />
 
-      <div className="w-full max-w-md relative z-10 space-y-6">
+      <div className="w-full max-w-md relative z-10 space-y-5 sm:space-y-6 py-2">
+        <AuthBackHomeLink />
+
         <div className="text-center space-y-3 flex flex-col items-center">
           <TeslaBrandLogo size="lg" />
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white pt-2">
@@ -145,14 +148,14 @@ function LoginInner() {
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value)}
                     placeholder="123456 or ABCD-1234"
-                    className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white pl-10 pr-4 py-3 focus:outline-none focus:border-[#E82127]"
+                    className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white pl-10 pr-4 py-3 min-h-[44px] focus:outline-none focus:border-[#E82127]"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={submitting2fa}
-                className="w-full py-3.5 rounded-full bg-[#E82127] text-white font-extrabold text-sm hover:bg-[#C4181D] disabled:opacity-60 flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-3.5 rounded-full bg-[#E82127] text-white font-extrabold text-sm hover:bg-[#C4181D] disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {submitting2fa ? 'Verifying...' : 'Verify & Continue'}
                 <ArrowRight size={18} />
@@ -179,7 +182,7 @@ function LoginInner() {
                   type="email"
                   {...register('email')}
                   placeholder="you@example.com"
-                  className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-4 py-3 focus:outline-none focus:border-[#E82127]"
+                  className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-4 py-3 min-h-[44px] focus:outline-none focus:border-[#E82127]"
                 />
                 {errors.email && <p className="text-[11px] text-[#FF3B41]">{errors.email.message}</p>}
               </div>
@@ -199,12 +202,13 @@ function LoginInner() {
                     type={showPassword ? 'text' : 'password'}
                     {...register('password')}
                     placeholder="••••••••"
-                    className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white pl-4 pr-10 py-3 focus:outline-none focus:border-[#E82127]"
+                    className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white pl-4 pr-11 py-3 min-h-[44px] focus:outline-none focus:border-[#E82127]"
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -215,7 +219,7 @@ function LoginInner() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-full bg-[#E82127] text-white font-extrabold text-sm hover:bg-[#C4181D] shadow-xl shadow-[#E82127]/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-3.5 rounded-full bg-[#E82127] text-white font-extrabold text-sm hover:bg-[#C4181D] shadow-xl shadow-[#E82127]/30 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
               >
                 {isSubmitting ? 'Signing In...' : 'Sign In to Portal'}
                 <ArrowRight size={18} />

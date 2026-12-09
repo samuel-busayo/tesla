@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DashboardSidebar, DashboardHeader } from './components/dashboard-nav';
+import { DashboardSidebar, DashboardHeader, DashboardMobileBottomNav } from './components/dashboard-nav';
 import { useAuth } from '../../components/auth-provider';
 
 export default function InvestorLayout({ children }: { children: React.ReactNode }) {
@@ -44,8 +44,9 @@ export default function InvestorLayout({ children }: { children: React.ReactNode
 
       <div className="flex-1 lg:ml-[260px] flex flex-col min-w-0">
         <DashboardHeader onOpenMobileNav={() => setIsMobileNavOpen(true)} />
-        <main className="p-4 sm:p-6 lg:p-8 flex-1 max-w-[1600px] w-full mx-auto">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 flex-1 max-w-[1600px] w-full mx-auto">{children}</main>
       </div>
+      <DashboardMobileBottomNav onOpenMore={() => setIsMobileNavOpen(true)} />
     </div>
   );
 }

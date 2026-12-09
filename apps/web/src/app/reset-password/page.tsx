@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { TeslaBrandLogo } from '../components/tesla-brand-logo';
+import { AuthBackHomeLink } from '../components/auth-back-link';
 import { ApiClientError, apiRequest } from '../../lib/api-client';
 
 function ResetPasswordInner() {
@@ -34,8 +35,9 @@ function ResetPasswordInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C] text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-dvh bg-[#0A0A0C] text-white flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-5 sm:space-y-6">
+        <AuthBackHomeLink />
         <div className="flex flex-col items-center space-y-3 text-center">
           <TeslaBrandLogo size="lg" />
           <h1 className="text-2xl font-extrabold">Set New Password</h1>

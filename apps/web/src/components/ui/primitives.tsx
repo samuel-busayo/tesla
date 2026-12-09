@@ -72,15 +72,16 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-[#121216] border border-zinc-800 shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-          <h3 className="text-base font-extrabold text-white">{title}</h3>
+      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-[#121216] border border-zinc-800 shadow-2xl p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90dvh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-3 gap-2">
+          <h3 className="text-sm sm:text-base font-extrabold text-white">{title}</h3>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
           >
             <X size={16} />
           </button>

@@ -192,7 +192,7 @@ export default function TeslaPlansPage() {
                               key={m}
                               type="button"
                               onClick={() => setHorizonMonths(m)}
-                              className={`py-2 rounded-xl text-xs font-bold border ${horizonMonths === m
+                              className={`py-2.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap ${horizonMonths === m
                                   ? 'bg-white text-black border-white'
                                   : 'bg-[#18181E] text-zinc-400 border-zinc-800 hover:text-white'
                                 }`}

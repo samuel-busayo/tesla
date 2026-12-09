@@ -86,6 +86,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   body {
@@ -94,7 +95,32 @@
     font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.5;
     min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 639px) {
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      input[type='number'],
+      input[type='tel'],
+      input[type='search'],
+      select,
+      textarea {
+        font-size: 16px;
+      }
+    }
   }
 
   /* Sleek Tesla scrollbar */

@@ -83,7 +83,7 @@ export default function TeslaInvestmentsCatalogPage() {
         {/* Filter & Sort Controls */}
         <div className="p-4 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative w-full sm:flex-1 sm:min-w-[240px]">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
@@ -113,7 +113,7 @@ export default function TeslaInvestmentsCatalogPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2 focus:outline-none focus:border-[#E82127]"
+              className="w-full sm:w-auto bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5 focus:outline-none focus:border-[#E82127]"
             >
               <option value="FEATURED">Sort: Recommended</option>
               <option value="YIELD_DESC">Sort: Highest Target Yield</option>

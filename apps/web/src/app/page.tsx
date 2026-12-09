@@ -144,7 +144,7 @@ export default function TeslaLandingPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 pt-2 max-w-lg text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 max-w-lg text-xs">
               <div className="p-3 rounded-xl bg-[#121216]/90 border border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-bold">Target Return Span</div>
                 <div className="font-black text-emerald-400 text-sm mt-0.5">{PLATFORM_KPIS.yieldRangeLabel}</div>
@@ -478,7 +478,7 @@ export default function TeslaLandingPage() {
               <p className="text-zinc-400 text-[11px] leading-relaxed">
                 Sign in to manage USD, EUR, GBP, and NGN wallets, submit KYC documents, and track active curated mandates in real time.
               </p>
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <Link
                   href="/login"
                   className="block w-full text-center py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 font-bold text-white hover:bg-zinc-800"

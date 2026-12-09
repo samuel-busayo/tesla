@@ -162,10 +162,21 @@ export function DashboardHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => v
 
   return (
     <header className="h-16 bg-[#0A0A0C] border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
-      <div className="flex items-center gap-3">
-        <button onClick={onOpenMobileNav} className="lg:hidden p-2 text-zinc-400 hover:text-white">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileNav}
+          aria-label="Open navigation menu"
+          className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+        >
           <Menu size={22} />
         </button>
+        <div className="flex sm:hidden items-center gap-1.5 min-w-0">
+          <span className="px-2 py-0.5 rounded bg-[#18181E] border border-zinc-800 text-white text-[11px] font-bold">
+            {user?.primaryCurrency || 'USD'}
+          </span>
+          <StatusBadge status={user?.kycStatus || 'NOT_STARTED'} />
+        </div>
         <div className="hidden sm:flex items-center gap-2 text-xs text-zinc-400">
           <span>Primary Currency:</span>
           <span className="px-2 py-0.5 rounded bg-[#18181E] border border-zinc-800 text-white font-bold">
@@ -204,5 +215,50 @@ export function DashboardHeader({ onOpenMobileNav }: { onOpenMobileNav?: () => v
         </Link>
       </div>
     </header>
+  );
+}
+
+const MOBILE_BOTTOM_TABS = [
+  { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
+  { href: '/investments', label: 'Funds', icon: Compass },
+  { href: '/wallet', label: 'Wallet', icon: Wallet },
+  { href: '/transactions', label: 'Activity', icon: Receipt },
+];
+
+export function DashboardMobileBottomNav({ onOpenMore }: { onOpenMore?: () => void }) {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Mobile investor quick navigation"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0A0A0C]/95 backdrop-blur-md border-t border-zinc-800 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+    >
+      <div className="grid grid-cols-5 gap-1">
+        {MOBILE_BOTTOM_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold min-h-[44px] transition-colors ${
+                isActive ? 'text-[#E82127] bg-[#E82127]/10 font-bold' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <Icon size={17} />
+              <span className="mt-1">{tab.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={onOpenMore}
+          className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white min-h-[44px]"
+        >
+          <Menu size={17} />
+          <span className="mt-1">More</span>
+        </button>
+      </div>
+    </nav>
   );
 }

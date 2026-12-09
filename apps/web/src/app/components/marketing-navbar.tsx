@@ -25,7 +25,7 @@ export function MarketingNavbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-white/10 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         <TeslaBrandLogo />
 
         <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium">
@@ -86,16 +86,17 @@ export function MarketingNavbar() {
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden p-2 text-zinc-400 hover:text-white focus:outline-none"
+          aria-expanded={isMobileMenuOpen}
+          className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/50 focus:outline-none"
           aria-label="Toggle Navigation Menu"
         >
-          {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-[#121216] border-b border-zinc-800 px-6 py-6 space-y-4">
-          <nav className="flex flex-col space-y-3 text-base font-medium">
+        <div className="lg:hidden bg-[#121216] border-b border-zinc-800 px-5 py-5 space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          <nav className="flex flex-col space-y-1 text-base font-medium">
             {NAV_LINKS.map((link) => {
               const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
               return (
@@ -103,7 +104,7 @@ export function MarketingNavbar() {
                   key={link.label}
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`transition-colors py-1 ${isActive ? 'text-[#E82127] font-bold' : 'text-zinc-300 hover:text-white'
+                  className={`transition-colors py-2.5 px-2 rounded-lg min-h-[44px] flex items-center ${isActive ? 'text-[#E82127] font-bold bg-[#E82127]/10' : 'text-zinc-300 hover:text-white hover:bg-zinc-800/40'
                     }`}
                 >
                   {link.label}
@@ -116,7 +117,7 @@ export function MarketingNavbar() {
               <Link
                 href="/dashboard"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full text-center py-2.5 rounded-full bg-[#E82127] text-white text-sm font-semibold"
+                className="w-full min-h-[44px] flex items-center justify-center py-2.5 rounded-full bg-[#E82127] text-white text-sm font-semibold"
               >
                 Open Investor Portal
               </Link>
@@ -125,14 +126,14 @@ export function MarketingNavbar() {
                 <Link
                   href="/login"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-full border border-zinc-700 text-sm font-semibold text-zinc-200"
+                  className="w-full min-h-[44px] flex items-center justify-center py-2.5 rounded-full border border-zinc-700 text-sm font-semibold text-zinc-200"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-full bg-[#E82127] text-white text-sm font-semibold"
+                  className="w-full min-h-[44px] flex items-center justify-center py-2.5 rounded-full bg-[#E82127] text-white text-sm font-semibold"
                 >
                   Sign Up
                 </Link>

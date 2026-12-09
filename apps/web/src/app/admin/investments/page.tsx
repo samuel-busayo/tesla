@@ -156,7 +156,7 @@ export default function AdminInvestmentsPage() {
             onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
             className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
               value={form.currency}
               onChange={(e) => setForm((p) => ({ ...p, currency: e.target.value }))}

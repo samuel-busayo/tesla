@@ -52,7 +52,7 @@ export default function TeslaNewsPage() {
         />
 
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#121216] border border-zinc-800">
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative w-full sm:flex-1 sm:min-w-[240px]">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"

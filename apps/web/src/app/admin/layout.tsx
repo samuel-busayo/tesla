@@ -73,7 +73,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div>
         <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
           <TeslaBrandLogo size="sm" href="/admin" />
-          <button onClick={() => setMobileOpen(false)} className="lg:hidden text-zinc-400">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-400 hover:text-white"
+          >
             <X size={18} />
           </button>
         </div>
@@ -136,21 +141,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-black/80" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-[260px] h-full z-10">{navContent}</div>
+          <div className="relative w-[260px] max-w-[85vw] h-full z-10">{navContent}</div>
         </div>
       )}
 
       <div className="flex-1 lg:ml-[260px] min-w-0 flex flex-col">
-        <header className="h-14 bg-[#0A0A0C] border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setMobileOpen(true)} className="lg:hidden text-zinc-400">
+        <header className="h-14 bg-[#0A0A0C] border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-40">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label="Open admin menu"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-400 hover:text-white"
+            >
               <Menu size={20} />
             </button>
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+            <span className="text-[11px] sm:text-xs font-bold text-zinc-400 uppercase tracking-wider truncate">
               Tesla Invest Operations Console
             </span>
           </div>
-          <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">
+          <span className="shrink-0 text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-bold whitespace-nowrap">
             RBAC ENFORCED
           </span>
         </header>

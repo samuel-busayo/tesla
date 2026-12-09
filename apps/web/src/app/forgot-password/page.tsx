@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { TeslaBrandLogo } from '../components/tesla-brand-logo';
+import { AuthBackHomeLink } from '../components/auth-back-link';
 import { apiRequest } from '../../lib/api-client';
 
 export default function ForgotPasswordPage() {
@@ -27,8 +28,9 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C] text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-dvh bg-[#0A0A0C] text-white flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-5 sm:space-y-6">
+        <AuthBackHomeLink />
         <div className="flex flex-col items-center space-y-3 text-center">
           <TeslaBrandLogo size="lg" />
           <h1 className="text-2xl font-extrabold">Reset Password</h1>
