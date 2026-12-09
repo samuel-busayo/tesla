@@ -41,8 +41,7 @@ export function buildPageMetadata({
 
   return {
     title: {
-      default: fullTitle,
-      template: `%s | ${SITE_NAME}`,
+      absolute: fullTitle,
     },
     description,
     alternates: { canonical: path },
