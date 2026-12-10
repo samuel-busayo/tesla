@@ -87,14 +87,14 @@ export default function AdminInvestmentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white">Curated Investment Funds Management</h1>
           <p className="text-xs text-zinc-400">Create, pause, and govern multi-currency curated fund mandates</p>
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center gap-1.5"
+          className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
         >
           <Plus size={15} /> Create Curated Fund
         </button>
@@ -107,10 +107,10 @@ export default function AdminInvestmentsPage() {
           {products.map((p) => (
             <div
               key={p.id}
-              className="p-5 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-wrap items-center justify-between gap-4 text-xs"
+              className="p-4 sm:p-5 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-extrabold text-sm text-white">{p.name}</span>
                   <StatusBadge status={p.status} />
                   <StatusBadge status={p.riskLevel} />
@@ -122,7 +122,7 @@ export default function AdminInvestmentsPage() {
               </div>
               <button
                 onClick={() => toggleStatus(p)}
-                className="px-4 py-2 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white shrink-0"
               >
                 {p.status === 'ACTIVE' ? 'Pause Fund' : 'Activate Fund'}
               </button>
@@ -138,14 +138,14 @@ export default function AdminInvestmentsPage() {
             placeholder="Slug (e.g. battery-grid-fund)"
             value={form.slug}
             onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
-            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+            className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
           <input
             required
             placeholder="Fund Name"
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+            className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
           <textarea
             required
@@ -154,13 +154,13 @@ export default function AdminInvestmentsPage() {
             placeholder="Mandate description..."
             value={form.description}
             onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
               value={form.currency}
               onChange={(e) => setForm((p) => ({ ...p, currency: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -170,7 +170,7 @@ export default function AdminInvestmentsPage() {
             <select
               value={form.riskLevel}
               onChange={(e) => setForm((p) => ({ ...p, riskLevel: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="LOW">LOW RISK</option>
               <option value="MEDIUM">MEDIUM RISK</option>
@@ -182,7 +182,7 @@ export default function AdminInvestmentsPage() {
               placeholder="Min Amount (Major)"
               value={form.minMajor}
               onChange={(e) => setForm((p) => ({ ...p, minMajor: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <input
               type="number"
@@ -191,10 +191,10 @@ export default function AdminInvestmentsPage() {
               placeholder="Return Rate %"
               value={form.returnRate}
               onChange={(e) => setForm((p) => ({ ...p, returnRate: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
-          <button type="submit" className="w-full py-3 rounded-xl bg-[#E82127] text-white font-bold">
+          <button type="submit" className="w-full min-h-[44px] py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold">
             Publish Curated Fund
           </button>
         </form>

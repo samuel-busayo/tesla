@@ -47,7 +47,7 @@ export default function AdminReportsPage() {
         <p className="text-xs text-zinc-400">Platform fee revenue, capital allocation by fund, and KYC distribution</p>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           accent
           label="Total Platform Revenue (USD Eq.)"
@@ -61,16 +61,16 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
           <h2 className="font-bold text-base text-white">Revenue by Currency</h2>
           <div className="space-y-2 text-xs">
             {revenue.byCurrency.map((r) => (
               <div
                 key={r.currency}
-                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex justify-between"
+                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between gap-3"
               >
                 <span className="font-bold text-white">{r.currency}</span>
-                <span className="font-bold text-emerald-400">
+                <span className="font-bold text-emerald-400 shrink-0">
                   {formatMinorUnits(r.totalRevenue, r.currency)}
                 </span>
               </div>
@@ -78,19 +78,19 @@ export default function AdminReportsPage() {
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
           <h2 className="font-bold text-base text-white">Capital Allocated per Curated Fund</h2>
           <div className="space-y-2 text-xs">
             {investments?.byProduct.map((p) => (
               <div
                 key={p.id}
-                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex justify-between"
+                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between gap-3"
               >
-                <div>
-                  <div className="font-bold text-white">{p.name}</div>
+                <div className="min-w-0">
+                  <div className="font-bold text-white truncate">{p.name}</div>
                   <div className="text-zinc-400">{p.subscriptions} allocation(s)</div>
                 </div>
-                <span className="font-bold text-white">
+                <span className="font-bold text-white shrink-0">
                   {formatMinorUnits(p.totalCapital, p.currency)}
                 </span>
               </div>

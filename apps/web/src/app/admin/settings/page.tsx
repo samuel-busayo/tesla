@@ -91,29 +91,29 @@ export default function AdminSettingsPage() {
         <p className="text-xs text-zinc-400">Control emergency pauses, FX spread configuration, news publishing, and support inquiries</p>
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <h2 className="font-bold text-base text-white">System Configuration &amp; Circuit Breakers</h2>
-        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {settings.map((s) => (
             <div
               key={s.key}
-              className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between gap-3"
+              className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div>
-                <div className="font-mono font-bold text-white">{s.key}</div>
-                <div className="text-[11px] text-zinc-400">{s.description}</div>
+              <div className="min-w-0">
+                <div className="font-mono font-bold text-white break-all">{s.key}</div>
+                <div className="text-[11px] text-zinc-400 break-words">{s.description}</div>
               </div>
               {typeof s.value === 'boolean' ? (
                 <button
                   onClick={() => toggleBoolSetting(s)}
-                  className={`px-3 py-1 rounded-full font-bold text-[11px] ${
+                  className={`w-full sm:w-auto min-h-[38px] px-4 py-1.5 rounded-full font-bold text-[11px] shrink-0 ${
                     s.value ? 'bg-[#E82127] text-white' : 'bg-zinc-800 text-zinc-300'
                   }`}
                 >
                   {s.value ? 'ENABLED' : 'OFF'}
                 </button>
               ) : (
-                <span className="font-mono font-bold text-emerald-400">
+                <span className="font-mono font-bold text-emerald-400 break-all sm:text-right">
                   {JSON.stringify(s.value)}
                 </span>
               )}
@@ -123,7 +123,7 @@ export default function AdminSettingsPage() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
           <h2 className="font-bold text-base text-white">Publish News Briefing</h2>
           <form onSubmit={publishNews} className="space-y-3 text-xs">
             <input
@@ -131,20 +131,20 @@ export default function AdminSettingsPage() {
               placeholder="Slug (e.g. q4-grid-storage-update)"
               value={newsForm.slug}
               onChange={(e) => setNewsForm((p) => ({ ...p, slug: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <input
               required
               placeholder="Headline Title"
               value={newsForm.title}
               onChange={(e) => setNewsForm((p) => ({ ...p, title: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <input
               placeholder="Short Excerpt"
               value={newsForm.excerpt}
               onChange={(e) => setNewsForm((p) => ({ ...p, excerpt: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <textarea
               required
@@ -153,19 +153,19 @@ export default function AdminSettingsPage() {
               placeholder="Markdown / article body..."
               value={newsForm.content}
               onChange={(e) => setNewsForm((p) => ({ ...p, content: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
-            <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#E82127] text-white font-bold">
+            <button type="submit" className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold">
               Publish Article
             </button>
           </form>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
           <h2 className="font-bold text-base text-white">Configured FX Pairs &amp; Recent Inquiries</h2>
           <div className="space-y-2 text-xs">
             {fxRates.map((r) => (
-              <div key={r.id} className="flex justify-between p-2.5 rounded-lg bg-[#18181E] border border-zinc-800">
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-[#18181E] border border-zinc-800">
                 <span className="font-bold text-white">
                   {r.baseCurrency}/{r.quoteCurrency}
                 </span>
@@ -179,10 +179,10 @@ export default function AdminSettingsPage() {
             <h3 className="font-bold text-zinc-300">Investor Inquiries ({inquiries.length})</h3>
             {inquiries.slice(0, 4).map((inq) => (
               <div key={inq.id} className="p-3 rounded-xl bg-[#18181E] border border-zinc-800">
-                <div className="font-bold text-white">
+                <div className="font-bold text-white break-words">
                   {inq.name} ({inq.email}) — {inq.topic}
                 </div>
-                <p className="text-zinc-400 mt-1">{inq.message}</p>
+                <p className="text-zinc-400 mt-1 break-words">{inq.message}</p>
               </div>
             ))}
           </div>

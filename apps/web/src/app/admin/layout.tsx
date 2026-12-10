@@ -21,6 +21,13 @@ import {
 import { TeslaBrandLogo } from '../components/tesla-brand-logo';
 import { useAuth } from '../../components/auth-provider';
 
+const ADMIN_MOBILE_TABS = [
+  { href: '/admin', label: 'Overview', icon: BarChart3 },
+  { href: '/admin/kyc', label: 'KYC', icon: Shield },
+  { href: '/admin/withdrawals', label: 'Payouts', icon: ArrowUpFromLine },
+  { href: '/admin/users', label: 'Users', icon: Users },
+];
+
 const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: BarChart3 },
   { href: '/admin/users', label: 'Users & Roles', icon: Users },
@@ -93,7 +100,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`min-h-[40px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   active
                     ? 'bg-[#E82127]/15 text-white border-l-4 border-[#E82127] font-bold'
                     : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
@@ -107,7 +114,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
           <Link
             href="/dashboard"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/60 mt-3 border-t border-zinc-800 pt-3"
+            onClick={() => setMobileOpen(false)}
+            className="min-h-[40px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800/60 mt-3 border-t border-zinc-800 pt-3"
           >
             <LayoutDashboard size={15} />
             <span>Switch to Investor View</span>
@@ -124,7 +132,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <button
           onClick={handleLogout}
-          className="w-full py-2 rounded-xl border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-2"
+          className="w-full min-h-[44px] py-2.5 rounded-xl border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-2"
         >
           <LogOut size={14} /> Sign Out
         </button>
@@ -140,19 +148,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-black/80" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="relative w-[260px] max-w-[85vw] h-full z-10">{navContent}</div>
         </div>
       )}
 
       <div className="flex-1 lg:ml-[260px] min-w-0 flex flex-col">
-        <header className="h-14 bg-[#0A0A0C] border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-40">
+        <header className="h-14 bg-[#0A0A0C]/95 backdrop-blur-md border-b border-zinc-800 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-40">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open admin menu"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-400 hover:text-white"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/70"
             >
               <Menu size={20} />
             </button>
@@ -165,7 +173,41 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </span>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1600px] w-full mx-auto">{children}</main>
+
+        {/* Mobile Bottom Tab Bar */}
+        <nav
+          aria-label="Admin mobile navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A0A0C]/95 backdrop-blur-xl border-t border-zinc-800/90 px-2 pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5 gap-1 h-16">
+            {ADMIN_MOBILE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active =
+                tab.href === '/admin' ? pathname === '/admin' : pathname.startsWith(tab.href);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors min-h-[44px] ${
+                    active ? 'text-[#E82127]' : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <Icon size={18} strokeWidth={active ? 2.4 : 1.9} />
+                  <span>{tab.label}</span>
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold text-zinc-400 hover:text-white transition-colors min-h-[44px]"
+            >
+              <Menu size={18} />
+              <span>More</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   );

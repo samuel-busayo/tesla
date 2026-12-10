@@ -56,19 +56,19 @@ export default function AdminKycPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white">KYC Compliance Review Queue</h1>
           <p className="text-xs text-zinc-400">
             Inspect private identity documents via signed URLs and approve or reject submissions
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap">
           {['PENDING_REVIEW', 'APPROVED', 'REJECTED', 'ALL'].map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
                 statusFilter === s
                   ? 'bg-[#E82127] text-white'
                   : 'bg-[#121216] border border-zinc-800 text-zinc-400'
@@ -87,11 +87,11 @@ export default function AdminKycPage() {
           {items.map((k) => (
             <div
               key={k.id}
-              className="p-5 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-wrap items-center justify-between gap-4 text-xs"
+              className="p-4 sm:p-5 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-sm text-white">
+              <div className="space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold text-sm text-white break-words">
                     {k.user.profile?.firstName} {k.user.profile?.lastName} ({k.user.email})
                   </span>
                   <StatusBadge status={k.status} />
@@ -104,25 +104,25 @@ export default function AdminKycPage() {
                       href={d.signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-3 py-1 rounded-lg bg-[#18181E] border border-zinc-700 text-zinc-200 hover:border-[#E82127] flex items-center gap-1"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#18181E] border border-zinc-700 text-zinc-200 hover:border-[#E82127] flex items-center gap-1.5"
                     >
-                      {d.type} <ExternalLink size={11} />
+                      {d.type} <ExternalLink size={12} />
                     </a>
                   ))}
                 </div>
               </div>
 
               {k.status === 'PENDING_REVIEW' && (
-                <div className="flex gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex gap-2 w-full lg:w-auto pt-2 lg:pt-0 border-t border-zinc-800/70 lg:border-t-0 shrink-0">
                   <button
                     onClick={() => approve(k.id)}
-                    className="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold flex items-center gap-1.5"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold flex items-center justify-center gap-1.5"
                   >
                     <CheckCircle2 size={14} /> Approve Tier 2
                   </button>
                   <button
                     onClick={() => setRejectTarget(k.id)}
-                    className="px-4 py-2 rounded-xl bg-[#E82127]/15 border border-[#E82127]/40 text-[#FF3B41] font-bold flex items-center gap-1.5"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E82127]/15 border border-[#E82127]/40 text-[#FF3B41] font-bold flex items-center justify-center gap-1.5"
                   >
                     <XCircle size={14} /> Reject
                   </button>
@@ -142,9 +142,9 @@ export default function AdminKycPage() {
             placeholder="Specify clear rejection reason for the investor..."
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
-            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+            className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
-          <button type="submit" className="w-full py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold">
+          <button type="submit" className="w-full min-h-[44px] py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold">
             Confirm Rejection
           </button>
         </form>
