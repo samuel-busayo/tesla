@@ -17,6 +17,7 @@ import { MarketingFooter } from '../components/marketing-footer';
 import { formatMinorUnits, SkeletonRows, StatusBadge } from '../../components/ui/primitives';
 import { fetchPublicFundsWithFallback } from '../../lib/marketing-api';
 import { PageHero } from '../../components/marketing-ui';
+import { StarterRewardPlans } from '../../components/starter-reward-plans';
 
 export default function TeslaPlansPage() {
   const [selectedSlug, setSelectedSlug] = useState<string>('');
@@ -92,8 +93,15 @@ export default function TeslaPlansPage() {
           <SkeletonRows count={4} />
         ) : (
           <div className="space-y-8">
+            <StarterRewardPlans
+              onSelectTier={(tier) => {
+                setSelectedSlug(tier.fundSlug);
+                setMajorAmount(tier.presetAmountMinor / 100);
+              }}
+            />
+
             {/* Simulator Card */}
-            <div className="p-6 sm:p-10 rounded-3xl bg-[#121216] border border-zinc-800 space-y-8">
+            <div className="p-4 sm:p-10 rounded-3xl bg-[#121216] border border-zinc-800 space-y-8">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#E82127]/15 border border-[#E82127]/30 flex items-center justify-center text-[#E82127]">

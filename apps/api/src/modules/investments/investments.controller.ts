@@ -77,6 +77,12 @@ export class InvestmentsController {
     return this.investmentsService.create(user.sub, dto, req.ip);
   }
 
+  @Get('starter-reward-status')
+  @ApiOperation({ summary: 'Check investor eligibility and claim status for starter welcome bonus' })
+  getStarterRewardStatus(@CurrentUser() user: AuthUser) {
+    return this.investmentsService.getStarterRewardStatus(user.sub);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get investment details, returns, and event history' })
   getOne(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {

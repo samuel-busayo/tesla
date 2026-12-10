@@ -24,6 +24,7 @@ import {
 } from 'recharts';
 import { apiRequest } from '../../../lib/api-client';
 import { useAuth } from '../../../components/auth-provider';
+import { StarterRewardPlans } from '../../../components/starter-reward-plans';
 import { formatMinorUnits, SkeletonRows, StatCard, StatusBadge } from '../../../components/ui/primitives';
 
 const PIE_COLORS = ['#E82127', '#10B981', '#3B82F6', '#F59E0B', '#8B5CF6'];
@@ -82,6 +83,17 @@ export default function InvestorDashboardPage() {
   const { data: transactions = [] } = useQuery({
     queryKey: ['my-transactions-preview'],
     queryFn: () => apiRequest<TxRow[]>('/transactions?limit=5'),
+  });
+
+  const { data: rewardStatus } = useQuery({
+    queryKey: ['starter-reward-status'],
+    queryFn: () =>
+      apiRequest<{
+        enabled: boolean;
+        eligible: boolean;
+        claimedAmountMinor: number | null;
+        claimedTier: string | null;
+      }>('/investments/starter-reward-status'),
   });
 
   return (
@@ -185,6 +197,11 @@ export default function InvestorDashboardPage() {
             sub="Settled directly to ledger wallet"
           />
         </div>
+      )}
+
+      {/* Starter / Elite & Diamond Plans for New Investors or Quick Tier Comparison */}
+      {(rewardStatus?.eligible || (portfolio && portfolio.totalInvestments === 0)) && (
+        <StarterRewardPlans rewardStatus={rewardStatus} compact />
       )}
 
       {/* Charts Row */}

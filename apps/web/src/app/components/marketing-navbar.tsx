@@ -16,7 +16,7 @@ export function MarketingNavbar() {
     { href: '/', label: 'Home' },
     { href: '/investments', label: 'Curated Funds' },
     { href: '/markets', label: 'Markets' },
-    { href: '/plans', label: 'Calculator' },
+    { href: '/plans', label: 'Plans & Rewards' },
     { href: '/how-it-works', label: 'How It Works' },
     { href: '/about', label: 'About' },
     { href: '/news', label: 'News' },

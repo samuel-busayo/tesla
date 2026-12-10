@@ -1,4 +1,5 @@
 import { apiRequest } from './api-client';
+import { STARTER_REWARD_TIERS, type StarterRewardTier } from '@investcore/config';
 import {
   enrichFund,
   type EnrichedFund,
@@ -13,6 +14,12 @@ import {
 export interface WithSource<T> {
   data: T;
   isFallback: boolean;
+}
+
+export interface StarterPlansPayload {
+  enabled: boolean;
+  tiers: StarterRewardTier[];
+  ruleSummary: string;
 }
 
 interface RawNewsArticle {
@@ -152,6 +159,29 @@ export async function fetchPublicNewsDetailWithFallback(
   const ref = SHOWCASE_NEWS.find((a) => a.slug === slug);
   return {
     data: ref ? { ...ref, isFallback: true } : null,
+    isFallback: true,
+  };
+}
+
+export async function fetchStarterPlansWithFallback(): Promise<WithSource<StarterPlansPayload>> {
+  try {
+    const res = await apiRequest<StarterPlansPayload>('/investments/products/starter-plans', {
+      skipAuth: true,
+    });
+    if (res && Array.isArray(res.tiers) && res.tiers.length > 0) {
+      return { data: res, isFallback: false };
+    }
+  } catch {
+    // Showcase fallback ensures starter & reward schedule always renders offline
+  }
+
+  return {
+    data: {
+      enabled: true,
+      tiers: STARTER_REWARD_TIERS,
+      ruleSummary:
+        'One-time promotional USD wallet credit funded from PLATFORM_FLOAT on an investor’s first qualifying USD fund subscription ($100+). Annualized mandate rates are target projections; terms apply.',
+    },
     isFallback: true,
   };
 }

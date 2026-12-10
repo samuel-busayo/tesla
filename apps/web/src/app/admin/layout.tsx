@@ -100,11 +100,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`min-h-[40px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                  active
+                className={`min-h-[40px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${active
                     ? 'bg-[#E82127]/15 text-white border-l-4 border-[#E82127] font-bold'
                     : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
-                }`}
+                  }`}
               >
                 <Icon size={15} className={active ? 'text-[#E82127]' : 'text-zinc-400'} />
                 <span>{item.label}</span>
@@ -189,9 +188,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link
                   key={tab.href}
                   href={tab.href}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors min-h-[44px] ${
-                    active ? 'text-[#E82127]' : 'text-zinc-400 hover:text-white'
-                  }`}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors min-h-[44px] ${active ? 'text-[#E82127]' : 'text-zinc-400 hover:text-white'
+                    }`}
                 >
                   <Icon size={18} strokeWidth={active ? 2.4 : 1.9} />
                   <span>{tab.label}</span>

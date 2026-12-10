@@ -642,6 +642,12 @@ async function main() {
     { key: 'PAUSE_DEPOSITS', value: false, description: 'Emergency circuit breaker for deposits', isPublic: true },
     { key: 'PAUSE_WITHDRAWALS', value: false, description: 'Emergency circuit breaker for withdrawals', isPublic: true },
     { key: 'REFERRAL_REWARD_MINOR', value: 2500, description: 'Referral reward in USD cents ($25.00)', isPublic: true },
+    {
+      key: 'WELCOME_REWARD_ENABLED',
+      value: true,
+      description: 'Enable one-time USD welcome reward bonus on first qualifying fund subscription',
+      isPublic: true,
+    },
     { key: 'MAINTENANCE_MODE', value: false, description: 'Enable maintenance mode', isPublic: true },
   ];
 

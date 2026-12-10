@@ -9,6 +9,7 @@ import { MarketingFooter } from '../components/marketing-footer';
 import { EmptyState, formatMinorUnits, SkeletonRows, StatusBadge } from '../../components/ui/primitives';
 import { fetchPublicFundsWithFallback } from '../../lib/marketing-api';
 import { PageHero } from '../../components/marketing-ui';
+import { StarterRewardPlans } from '../../components/starter-reward-plans';
 import { PLATFORM_KPIS } from '../../lib/marketing-data';
 
 type SortOption = 'FEATURED' | 'YIELD_DESC' | 'DURATION_ASC' | 'MIN_ASC';
@@ -337,10 +338,12 @@ export default function TeslaInvestmentsCatalogPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+            </table>
             </div>
           </div>
         )}
+
+        <StarterRewardPlans />
       </main>
 
       <MarketingFooter />

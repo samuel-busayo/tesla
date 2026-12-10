@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InvestmentProduct, Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { bigIntToNumber } from '../../common/utils/money.util';
+import { STARTER_REWARD_TIERS } from '../investments/starter-plans.config';
 import { UpsertProductDto } from './dto/upsert-product.dto';
 
 @Injectable()
@@ -39,6 +40,19 @@ export class InvestmentProductsService {
     });
 
     return products.map((p) => this.serializeProduct(p));
+  }
+
+  async listStarterPlans() {
+    const setting = await this.prisma.platformSetting.findUnique({
+      where: { key: 'WELCOME_REWARD_ENABLED' },
+    });
+    const enabled = setting ? setting.value !== false : true;
+    return {
+      enabled,
+      tiers: STARTER_REWARD_TIERS,
+      ruleSummary:
+        'One-time promotional USD wallet credit funded from PLATFORM_FLOAT on an investor’s first qualifying USD fund subscription ($100+). Annualized mandate rates are target projections; terms apply.',
+    };
   }
 
   async getPublicBySlug(slug: string) {

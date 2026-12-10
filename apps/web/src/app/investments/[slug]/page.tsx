@@ -8,10 +8,12 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle2,
+  Gift,
   ShieldCheck,
   BarChart3,
   Layers,
 } from 'lucide-react';
+import { resolveStarterRewardTier } from '@investcore/config';
 import {
   Area,
   AreaChart,
@@ -33,18 +35,37 @@ export default function FundDetailPage() {
   const queryClient = useQueryClient();
   const { user, toast } = useAuth();
 
-  const [majorAmount, setMajorAmount] = useState('1000');
+  const [majorAmount, setMajorAmount] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [autoReinvest, setAutoReinvest] = useState(false);
   const [ackRiskMismatch, setAckRiskMismatch] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { data: rewardStatus } = useQuery({
+    queryKey: ['starter-reward-status'],
+    queryFn: () =>
+      apiRequest<{
+        enabled: boolean;
+        eligible: boolean;
+        claimedAmountMinor: number | null;
+      }>('/investments/starter-reward-status'),
+    enabled: Boolean(user),
+    retry: false,
+  });
+
   const { data: fundRes, isLoading } = useQuery({
     queryKey: ['public-fund', params.slug],
     queryFn: async () => {
       const res = await fetchPublicFundBySlugWithFallback(params.slug);
-      return { ...res, nowMs: Date.now() };
+      const rawAmount =
+        typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('amount') : null;
+      const parsedAmount = rawAmount ? Number(rawAmount) : NaN;
+      return {
+        ...res,
+        nowMs: Date.now(),
+        urlPresetAmount: Number.isFinite(parsedAmount) && parsedAmount > 0 ? String(parsedAmount) : null,
+      };
     },
     enabled: Boolean(params.slug),
     retry: false,
@@ -52,8 +73,9 @@ export default function FundDetailPage() {
 
   const fund = fundRes?.data ?? null;
   const referenceNowMs = fundRes?.nowMs ?? null;
+  const displayAmount = majorAmount ?? fundRes?.urlPresetAmount ?? '1000';
 
-  const amountMinor = Math.max(0, Math.round((Number(majorAmount) || 0) * 100));
+  const amountMinor = Math.max(0, Math.round((Number(displayAmount) || 0) * 100));
   const estFeeMinor = fund ? Math.round((amountMinor * fund.feeRate) / 100) : 0;
   const estReturnMinor = fund
     ? Math.round((amountMinor * (fund.returnRate / 100) * fund.durationDays) / 365)
@@ -92,7 +114,10 @@ export default function FundDetailPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest('/investments', {
+      const created = await apiRequest<{
+        id: string;
+        starterReward?: { tierLabel: string; bonusAmountMinor: number } | null;
+      }>('/investments', {
         method: 'POST',
         body: JSON.stringify({
           productId: fund.id,
@@ -104,7 +129,13 @@ export default function FundDetailPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ['wallet-overview'] });
       await queryClient.invalidateQueries({ queryKey: ['my-investments'] });
-      toast(`Subscribed to ${fund.name}`, 'success');
+      await queryClient.invalidateQueries({ queryKey: ['starter-reward-status'] });
+      toast(
+        created.starterReward
+          ? `Subscribed to ${fund.name} & unlocked +${formatMinorUnits(created.starterReward.bonusAmountMinor, 'USD')} USD welcome bonus!`
+          : `Subscribed to ${fund.name}`,
+        'success',
+      );
       router.push('/my-investments');
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Subscription failed');
@@ -343,32 +374,56 @@ export default function FundDetailPage() {
                     type="number"
                     step="0.01"
                     min={fund.minAmount / 100}
-                    value={majorAmount}
+                    value={displayAmount}
                     onChange={(e) => setMajorAmount(e.target.value)}
-                    className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-sm font-bold text-white px-4 py-3 focus:outline-none focus:border-[#E82127]"
+                    className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-sm font-bold text-white px-4 py-3 focus:outline-none focus:border-[#E82127]"
                   />
                   <div className="flex flex-wrap gap-2">
                     {[
                       Math.round(fund.minAmount / 100),
+                      100,
+                      300,
                       500,
                       1000,
+                      1500,
                       5000,
                       10000,
                     ]
                       .filter((v, idx, arr) => v >= fund.minAmount / 100 && arr.indexOf(v) === idx)
-                      .slice(0, 4)
+                      .slice(0, 6)
                       .map((preset) => (
                         <button
                           key={preset}
                           type="button"
                           onClick={() => setMajorAmount(String(preset))}
-                          className="px-2.5 py-1 rounded-lg bg-[#18181E] border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:border-[#E82127] hover:text-white"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#18181E] border border-zinc-800 text-[11px] font-semibold text-zinc-300 hover:border-[#E82127] hover:text-white"
                         >
                           {formatMinorUnits(preset * 100, fund.currency)}
                         </button>
                       ))}
                   </div>
                 </div>
+
+                {(() => {
+                  const qualifyingTier = resolveStarterRewardTier(amountMinor, fund.currency);
+                  const showBonus =
+                    qualifyingTier &&
+                    (rewardStatus ? rewardStatus.enabled && rewardStatus.eligible : true);
+                  if (!qualifyingTier || !showBonus) return null;
+                  return (
+                    <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-extrabold text-emerald-400">
+                        <span className="flex items-center gap-1.5">
+                          <Gift size={14} /> {qualifyingTier.tierLabel} Welcome Bonus
+                        </span>
+                        <span>+{formatMinorUnits(qualifyingTier.welcomeBonusMinor, 'USD')}</span>
+                      </div>
+                      <p className="text-[11px] text-zinc-300">
+                        Credited automatically to your USD wallet upon completing your first qualifying subscription ($100+).
+                      </p>
+                    </div>
+                  );
+                })()}
 
                 <div className="p-4 rounded-xl bg-[#18181E] border border-zinc-800 space-y-2 text-xs">
                   <div className="flex justify-between text-zinc-400">
@@ -448,7 +503,7 @@ export default function FundDetailPage() {
                 <button
                   type="submit"
                   disabled={submitting || (Boolean(user) && Boolean(fund.isFallback))}
-                  className="w-full py-3.5 rounded-xl bg-[#E82127] text-white font-extrabold text-xs hover:bg-[#C4181D] disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="w-full min-h-[44px] py-3.5 rounded-xl bg-[#E82127] text-white font-extrabold text-xs hover:bg-[#C4181D] disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {user
                     ? submitting

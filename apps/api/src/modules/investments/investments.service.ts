@@ -26,6 +26,7 @@ import {
   CreateRecurringPlanDto,
   UpdateRecurringPlanDto,
 } from './dto/investment.dto';
+import { STARTER_REWARD_TIERS, resolveStarterRewardTier } from './starter-plans.config';
 
 @Injectable()
 export class InvestmentsService {
@@ -59,7 +60,10 @@ export class InvestmentsService {
       include: { product: true },
     });
     if (existing) {
-      return this.serializeInvestment(existing);
+      return {
+        ...this.serializeInvestment(existing),
+        starterReward: null,
+      };
     }
 
     const [user, product] = await Promise.all([
@@ -203,7 +207,17 @@ export class InvestmentsService {
         // Process qualifying referral reward if applicable
         await this.processPendingReferralReward(userId, tx);
 
-        return inv;
+        // Process one-time first-subscription starter welcome bonus if eligible
+        const starterReward = await this.processStarterRewardBonus(
+          userId,
+          user.email,
+          product.currency,
+          amountMinor,
+          inv.id,
+          tx,
+        );
+
+        return { inv, starterReward };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
@@ -212,10 +226,144 @@ export class InvestmentsService {
       userId,
       title: 'Fund Subscription Confirmed',
       body: `You subscribed ${(Number(amountMinor) / 100).toFixed(2)} ${product.currency} to ${product.name}.`,
-      data: { investmentId: created.id, reference },
+      data: { investmentId: created.inv.id, reference },
     });
 
-    return this.serializeInvestment(created);
+    if (created.starterReward) {
+      await this.notifications.sendInApp({
+        userId,
+        title: `Welcome Reward Credited (+$${(created.starterReward.bonusAmountMinor / 100).toFixed(2)} USD)`,
+        body: `Your first qualifying subscription unlocked the ${created.starterReward.tierLabel} starter bonus in your USD wallet.`,
+        data: {
+          investmentId: created.inv.id,
+          tierId: created.starterReward.tierId,
+          bonusAmountMinor: created.starterReward.bonusAmountMinor,
+        },
+      });
+    }
+
+    return {
+      ...this.serializeInvestment(created.inv),
+      starterReward: created.starterReward,
+    };
+  }
+
+  async getStarterRewardStatus(userId: string) {
+    const rewardIdempotencyKey = `welcome-reward:${userId}`;
+    const [enabledSetting, existingTx, priorInvestmentCount] = await Promise.all([
+      this.prisma.platformSetting.findUnique({ where: { key: 'WELCOME_REWARD_ENABLED' } }),
+      this.prisma.ledgerTransaction.findUnique({
+        where: { idempotencyKey: rewardIdempotencyKey },
+        include: { entries: true },
+      }),
+      this.prisma.investment.count({
+        where: {
+          userId,
+          status: { in: ['ACTIVE', 'MATURED', 'CANCELLED'] },
+        },
+      }),
+    ]);
+
+    const enabled = enabledSetting ? enabledSetting.value !== false : true;
+    const creditEntry = existingTx?.entries.find((e) => e.entryType === 'CREDIT');
+    const meta = (existingTx?.metadata ?? null) as { tierLabel?: string } | null;
+
+    return {
+      enabled,
+      eligible: enabled && !existingTx && priorInvestmentCount === 0,
+      hasInvestedBefore: priorInvestmentCount > 0,
+      claimedAmountMinor: creditEntry ? bigIntToNumber(creditEntry.amount) : null,
+      claimedTier: meta?.tierLabel ?? null,
+      claimedAt: existingTx?.postedAt?.toISOString() ?? null,
+      tiers: STARTER_REWARD_TIERS,
+    };
+  }
+
+  private async processStarterRewardBonus(
+    userId: string,
+    userEmail: string,
+    currency: string,
+    amountMinor: bigint,
+    investmentId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ tierId: string; tierLabel: string; bonusAmountMinor: number; currency: 'USD' } | null> {
+    const setting = await tx.platformSetting.findUnique({
+      where: { key: 'WELCOME_REWARD_ENABLED' },
+    });
+    if (setting?.value === false) return null;
+
+    const tier = resolveStarterRewardTier(Number(amountMinor), currency);
+    if (!tier || tier.welcomeBonusMinor <= 0) return null;
+
+    const rewardIdempotencyKey = `welcome-reward:${userId}`;
+    const [existingRewardTx, priorCount] = await Promise.all([
+      tx.ledgerTransaction.findUnique({ where: { idempotencyKey: rewardIdempotencyKey } }),
+      tx.investment.count({
+        where: {
+          userId,
+          id: { not: investmentId },
+          status: { in: ['ACTIVE', 'MATURED', 'CANCELLED'] },
+        },
+      }),
+    ]);
+
+    if (existingRewardTx || priorCount > 0) return null;
+
+    const bonusMinor = BigInt(tier.welcomeBonusMinor);
+    const floatAccount = await this.ledger.ensurePlatformAccount('PLATFORM_FLOAT', 'USD', tx);
+    const { wallet } = await this.ledger.ensureUserLedgerAccounts(userId, 'USD', tx);
+
+    await this.ledger.postTransaction(
+      {
+        idempotencyKey: rewardIdempotencyKey,
+        description: `Starter welcome bonus (${tier.tierLabel}) on first qualifying subscription`,
+        currency: 'USD',
+        type: 'ADJUSTMENT',
+        sourceType: 'STARTER_REWARD',
+        sourceId: investmentId,
+        createdBy: userId,
+        metadata: { tierId: tier.id, tierLabel: tier.tierLabel },
+        entries: [
+          {
+            accountId: floatAccount.id,
+            entryType: 'DEBIT',
+            amount: bonusMinor,
+            description: `Promotional starter bonus funded (${tier.tierLabel})`,
+          },
+          {
+            accountId: wallet.id,
+            entryType: 'CREDIT',
+            amount: bonusMinor,
+            description: `Credited USD welcome bonus (${tier.tierLabel})`,
+          },
+        ],
+      },
+      tx,
+    );
+
+    await this.audit.log(
+      {
+        actorId: userId,
+        actorEmail: userEmail,
+        action: 'PROMOTION.STARTER_REWARD_CREDITED',
+        module: 'investments',
+        targetType: 'Investment',
+        targetId: investmentId,
+        afterState: {
+          tierId: tier.id,
+          tierLabel: tier.tierLabel,
+          bonusAmountMinor: tier.welcomeBonusMinor,
+        },
+      },
+      tx,
+    );
+
+    return {
+      tierId: tier.id,
+      tierLabel: tier.tierLabel,
+      bonusAmountMinor: tier.welcomeBonusMinor,
+      currency: 'USD',
+    };
   }
 
   private async processPendingReferralReward(referredUserId: string, tx: Prisma.TransactionClient) {

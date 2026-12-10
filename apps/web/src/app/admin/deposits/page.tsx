@@ -50,9 +50,8 @@ export default function AdminDepositsPage() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
-                statusFilter === s ? 'bg-[#E82127] text-white' : 'bg-[#121216] border border-zinc-800 text-zinc-400'
-              }`}
+              className={`min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${statusFilter === s ? 'bg-[#E82127] text-white' : 'bg-[#121216] border border-zinc-800 text-zinc-400'
+                }`}
             >
               {s}
             </button>

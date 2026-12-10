@@ -20,6 +20,12 @@ export class InvestmentProductsController {
     return this.productsService.listPublic({ currency, category, riskLevel, search });
   }
 
+  @Get('starter-plans')
+  @ApiOperation({ summary: 'List structured Elite and Diamond starter tiers & welcome reward schedule' })
+  listStarterPlans() {
+    return this.productsService.listStarterPlans();
+  }
+
   @Get(':slug')
   @ApiOperation({ summary: 'Get curated investment fund details and terms by slug' })
   getBySlug(@Param('slug') slug: string) {

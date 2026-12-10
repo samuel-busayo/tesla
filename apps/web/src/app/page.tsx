@@ -36,6 +36,7 @@ import {
   fetchPublicFundsWithFallback,
   fetchPublicNewsWithFallback,
 } from '../lib/marketing-api';
+import { StarterRewardPlans } from '../components/starter-reward-plans';
 import { KYC_TIER_SPECS, PLATFORM_KPIS } from '../lib/marketing-data';
 
 const SERIES_6M = [
@@ -495,6 +496,11 @@ export default function TeslaLandingPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Starter & Reward Plans Section */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full mb-16">
+        <StarterRewardPlans />
       </section>
 
       {/* Contact Section */}
