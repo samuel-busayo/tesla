@@ -12,16 +12,16 @@ export function StatusBadge({ status }: { status: string }) {
     ['ACTIVE', 'COMPLETED', 'APPROVED', 'POSTED', 'SETTLED', 'REWARDED', 'HEALTHY'].includes(s)
       ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
       : ['PENDING', 'PENDING_REVIEW', 'IN_PROGRESS', 'PENDING_VERIFICATION', 'OPEN'].includes(s)
-      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-      : ['PROCESSING', 'MATURED'].includes(s)
-      ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
-      : ['REJECTED', 'FAILED', 'SUSPENDED', 'BANNED', 'REVERSED'].includes(s)
-      ? 'bg-[#E82127]/15 text-[#FF3B41] border-[#E82127]/35'
-      : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+        ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+        : ['PROCESSING', 'MATURED'].includes(s)
+          ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+          : ['REJECTED', 'FAILED', 'SUSPENDED', 'BANNED', 'REVERSED'].includes(s)
+            ? 'bg-[#E82127]/15 text-[#FF3B41] border-[#E82127]/35'
+            : 'bg-zinc-800 text-zinc-300 border-zinc-700';
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border tracking-wide uppercase ${styles}`}
+      className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold border tracking-wide uppercase ${styles}`}
     >
       {s.replace(/_/g, ' ')}
     </span>
@@ -43,17 +43,16 @@ export function StatCard({
 }) {
   return (
     <div
-      className={`p-5 rounded-2xl border space-y-2 transition-all ${
-        accent
+      className={`p-4 sm:p-5 rounded-2xl border space-y-2 transition-all min-w-0 ${accent
           ? 'bg-gradient-to-br from-[#1A1215] to-[#121216] border-[#E82127]/40'
           : 'bg-[#121216] border-zinc-800 hover:border-zinc-700'
-      }`}
+        }`}
     >
-      <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-        <span>{label}</span>
-        {icon}
+      <div className="flex items-center justify-between gap-2 text-xs text-zinc-400 font-medium">
+        <span className="truncate">{label}</span>
+        {icon && <span className="shrink-0">{icon}</span>}
       </div>
-      <div className="text-2xl font-black text-white tracking-tight">{value}</div>
+      <div className="text-xl sm:text-2xl font-black text-white tracking-tight break-words">{value}</div>
       {sub && <div className="text-[11px] text-zinc-400">{sub}</div>}
     </div>
   );

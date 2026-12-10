@@ -39,14 +39,14 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white">Notifications</h1>
           <p className="text-xs text-zinc-400">Account activity, KYC, deposit, and maturity alerts</p>
         </div>
         <button
           onClick={markAllRead}
-          className="px-4 py-2 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white flex items-center gap-1.5"
+          className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white flex items-center justify-center gap-1.5"
         >
           <CheckCheck size={14} /> Mark All Read
         </button>
@@ -61,19 +61,18 @@ export default function NotificationsPage() {
           {items.map((n) => (
             <div
               key={n.id}
-              className={`p-4 rounded-2xl border flex items-start justify-between gap-4 ${
-                n.readAt
+              className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 ${n.readAt
                   ? 'bg-[#121216] border-zinc-800/80 opacity-80'
                   : 'bg-[#18181E] border-[#E82127]/40'
-              }`}
+                }`}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-[#E82127]/15 text-[#E82127] flex items-center justify-center shrink-0 mt-0.5">
                   <Bell size={15} />
                 </div>
-                <div className="space-y-1">
-                  <div className="text-sm font-bold text-white">{n.title}</div>
-                  <p className="text-xs text-zinc-300">{n.body}</p>
+                <div className="space-y-1 min-w-0">
+                  <div className="text-sm font-bold text-white break-words">{n.title}</div>
+                  <p className="text-xs text-zinc-300 break-words">{n.body}</p>
                   <div className="text-[10px] text-zinc-500">
                     {new Date(n.createdAt).toLocaleString()}
                   </div>
@@ -82,7 +81,7 @@ export default function NotificationsPage() {
               {!n.readAt && (
                 <button
                   onClick={() => markRead(n.id)}
-                  className="px-3 py-1 rounded-lg bg-zinc-800 text-[11px] font-bold text-zinc-200 shrink-0"
+                  className="w-full sm:w-auto min-h-[40px] px-3 py-2 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-200 shrink-0"
                 >
                   Mark Read
                 </button>

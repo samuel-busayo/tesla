@@ -106,17 +106,17 @@ export default function KycPage() {
       )}
 
       {/* Upload Section */}
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
-        <h2 className="font-bold text-base text-white flex items-center gap-2">
-          <Upload size={17} className="text-[#E82127]" />
-          1. Upload Identity &amp; Address Documents (JPEG, PNG, or PDF up to 10MB)
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+        <h2 className="font-bold text-base text-white flex items-start sm:items-center gap-2">
+          <Upload size={17} className="text-[#E82127] shrink-0 mt-0.5 sm:mt-0" />
+          <span>1. Upload Identity &amp; Address Documents (JPEG, PNG, or PDF up to 10MB)</span>
         </h2>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           <select
             value={docType}
             onChange={(e) => setDocType(e.target.value)}
-            className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+            className="w-full sm:w-auto min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           >
             <option value="PASSPORT">International Passport</option>
             <option value="NATIONAL_ID">National ID</option>
@@ -125,7 +125,7 @@ export default function KycPage() {
             <option value="SELFIE">Verification Selfie</option>
           </select>
 
-          <label className="px-5 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white cursor-pointer hover:border-[#E82127]">
+          <label className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white cursor-pointer hover:border-[#E82127] flex items-center justify-center text-center">
             {uploading ? 'Validating magic bytes...' : 'Select File to Upload'}
             <input
               type="file"
@@ -142,19 +142,19 @@ export default function KycPage() {
             {kyc.documents.map((doc) => (
               <div
                 key={doc.id}
-                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between text-xs"
+                className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
               >
-                <div>
+                <div className="min-w-0 break-all">
                   <span className="font-bold text-white">{doc.type}</span>
                   <span className="text-zinc-400 ml-2">({doc.mimeType})</span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
                   <StatusBadge status={doc.status} />
                   <a
                     href={doc.signedUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#E82127] font-semibold flex items-center gap-1 hover:underline"
+                    className="min-h-[36px] inline-flex items-center gap-1 text-[#E82127] font-semibold hover:underline"
                   >
                     Signed Preview <ExternalLink size={12} />
                   </a>
@@ -169,27 +169,27 @@ export default function KycPage() {
       {kyc.status !== 'APPROVED' && (
         <form
           onSubmit={handleSubmitKyc}
-          className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
+          className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
         >
           <h2 className="font-bold text-base text-white flex items-center gap-2">
-            <ShieldCheck size={17} className="text-[#E82127]" />
+            <ShieldCheck size={17} className="text-[#E82127] shrink-0" />
             2. Submit Compliance Profile
           </h2>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="text-xs font-semibold text-zinc-300">Document Type</label>
               <select
                 value={form.idType}
                 onChange={(e) => setForm((p) => ({ ...p, idType: e.target.value }))}
-                className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+                className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
               >
                 <option value="PASSPORT">PASSPORT</option>
                 <option value="NATIONAL_ID">NATIONAL_ID</option>
                 <option value="DRIVERS_LICENSE">DRIVERS_LICENSE</option>
               </select>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="text-xs font-semibold text-zinc-300">Document Number</label>
               <input
                 required
@@ -198,27 +198,27 @@ export default function KycPage() {
                 value={form.idNumber}
                 onChange={(e) => setForm((p) => ({ ...p, idNumber: e.target.value }))}
                 placeholder="A12345678"
-                className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+                className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="text-xs font-semibold text-zinc-300">Country</label>
               <input
                 required
                 type="text"
                 value={form.country}
                 onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-                className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+                className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="text-xs font-semibold text-zinc-300">Date of Birth</label>
               <input
                 required
                 type="date"
                 value={form.dateOfBirth}
                 onChange={(e) => setForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
-                className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+                className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
               />
             </div>
           </div>
@@ -232,14 +232,14 @@ export default function KycPage() {
               value={form.residentialAddress}
               onChange={(e) => setForm((p) => ({ ...p, residentialAddress: e.target.value }))}
               placeholder="742 Evergreen Terrace, Austin, TX"
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || kyc.documents.length === 0}
-            className="px-6 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold disabled:opacity-50"
+            className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold disabled:opacity-50"
           >
             {submitting ? 'Submitting...' : 'Submit for Compliance Review'}
           </button>

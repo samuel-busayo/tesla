@@ -55,21 +55,21 @@ export default function ReferralsPage() {
         </p>
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-wrap items-center justify-between gap-4">
-        <div>
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
           <div className="text-xs text-zinc-400">Your Referral Code</div>
           <div className="text-2xl font-black text-white tracking-wider">{summary.referralCode}</div>
-          <div className="text-[11px] text-zinc-400 mt-1">{summary.referralLink}</div>
+          <div className="text-[11px] text-zinc-400 mt-1 break-all">{summary.referralLink}</div>
         </div>
         <button
           onClick={copyLink}
-          className="px-5 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center gap-2"
+          className="w-full sm:w-auto min-h-[44px] px-5 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center justify-center gap-2 shrink-0"
         >
           <Copy size={14} /> Copy Invite Link
         </button>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Total Invited" value={String(summary.totalReferrals)} icon={<Users size={16} />} />
         <StatCard label="Rewarded Investors" value={String(summary.rewardedReferrals)} />
         <StatCard
@@ -79,7 +79,7 @@ export default function ReferralsPage() {
         />
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-3">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-3">
         <h2 className="font-bold text-base text-white">Referral History</h2>
         {history.length === 0 ? (
           <p className="text-xs text-zinc-400">No referred accounts yet.</p>
@@ -88,12 +88,12 @@ export default function ReferralsPage() {
             {history.map((r) => (
               <div
                 key={r.id}
-                className="p-3 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between text-xs"
+                className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <span className="text-zinc-300">
                   Invited on {new Date(r.createdAt).toLocaleDateString()}
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between sm:justify-end gap-3">
                   {r.rewardAmount !== null && (
                     <span className="font-bold text-emerald-400">
                       +{formatMinorUnits(r.rewardAmount, r.currency)}

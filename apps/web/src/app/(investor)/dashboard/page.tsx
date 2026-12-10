@@ -96,28 +96,28 @@ export default function InvestorDashboardPage() {
             Double-entry ledger balances across USD, EUR, GBP &amp; NGN
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
           <Link
             href="/deposit"
-            className="px-4 py-2.5 rounded-full bg-[#E82127] text-white text-xs font-bold hover:bg-[#C4181D] flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#E82127] text-white text-xs font-bold hover:bg-[#C4181D] flex items-center justify-center gap-1.5"
           >
             <ArrowDownToLine size={14} /> Deposit
           </Link>
           <Link
             href="/wallet"
-            className="px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center justify-center gap-1.5"
           >
             <ArrowRightLeft size={14} /> FX Swap
           </Link>
           <Link
             href="/investments"
-            className="px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center justify-center gap-1.5"
           >
             <Compass size={14} /> Browse Funds
           </Link>
           <Link
             href="/withdraw"
-            className="px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#18181E] border border-zinc-700 text-zinc-200 text-xs font-bold hover:text-white flex items-center justify-center gap-1.5"
           >
             <ArrowUpFromLine size={14} /> Withdraw
           </Link>
@@ -126,7 +126,7 @@ export default function InvestorDashboardPage() {
 
       {/* KYC Action Banner */}
       {user && user.kycStatus !== 'APPROVED' && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <ShieldAlert size={20} className="text-amber-400 shrink-0" />
             <div className="text-xs">
@@ -140,7 +140,7 @@ export default function InvestorDashboardPage() {
           </div>
           <Link
             href="/kyc"
-            className="px-4 py-2 rounded-full bg-amber-500 text-black font-extrabold text-xs"
+            className="w-full sm:w-auto min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-full bg-amber-500 text-black font-extrabold text-xs shrink-0"
           >
             Complete KYC
           </Link>
@@ -190,14 +190,14 @@ export default function InvestorDashboardPage() {
       {/* Charts Row */}
       {portfolio && (
         <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-8 p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-base text-white">Portfolio Valuation History (USD Eq.)</h2>
-              <Link href="/portfolio" className="text-xs font-semibold text-[#E82127] hover:underline">
+              <Link href="/portfolio" className="text-xs font-semibold text-[#E82127] hover:underline whitespace-nowrap">
                 Full Analytics →
               </Link>
             </div>
-            <div className="h-64 w-full">
+            <div className="h-56 sm:h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={portfolio.performanceData}>
                   <defs>
@@ -229,7 +229,7 @@ export default function InvestorDashboardPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+          <div className="lg:col-span-4 p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
             <h2 className="font-bold text-base text-white">Active Fund Allocation</h2>
             {portfolio.allocationData.length === 0 ? (
               <div className="h-56 flex flex-col items-center justify-center text-center text-xs text-zinc-400 space-y-2">
@@ -287,10 +287,10 @@ export default function InvestorDashboardPage() {
 
       {/* Active Funds & Recent Transactions */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-base text-white">Recent Fund Positions</h2>
-            <Link href="/my-investments" className="text-xs font-semibold text-[#E82127] hover:underline">
+            <Link href="/my-investments" className="text-xs font-semibold text-[#E82127] hover:underline whitespace-nowrap">
               Manage All →
             </Link>
           </div>
@@ -301,15 +301,15 @@ export default function InvestorDashboardPage() {
               {investments.map((inv) => (
                 <div
                   key={inv.id}
-                  className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between text-xs"
+                  className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <div className="font-bold text-white">{inv.product.name}</div>
-                    <div className="text-[10px] text-zinc-400">
+                  <div className="min-w-0">
+                    <div className="font-bold text-white truncate">{inv.product.name}</div>
+                    <div className="text-[10px] text-zinc-400 truncate">
                       {inv.reference} · {inv.returnRate}% p.a.
                     </div>
                   </div>
-                  <div className="text-right space-y-1">
+                  <div className="text-right space-y-1 shrink-0">
                     <div className="font-bold text-white">
                       {formatMinorUnits(inv.amount, inv.currency)}
                     </div>
@@ -321,10 +321,10 @@ export default function InvestorDashboardPage() {
           )}
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-base text-white">Recent Ledger Transactions</h2>
-            <Link href="/transactions" className="text-xs font-semibold text-[#E82127] hover:underline">
+            <Link href="/transactions" className="text-xs font-semibold text-[#E82127] hover:underline whitespace-nowrap">
               View All →
             </Link>
           </div>
@@ -335,15 +335,15 @@ export default function InvestorDashboardPage() {
               {transactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between text-xs"
+                  className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between gap-3 text-xs"
                 >
-                  <div className="min-w-0 pr-3">
+                  <div className="min-w-0">
                     <div className="font-bold text-white truncate">{tx.description}</div>
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-[10px] text-zinc-400 truncate">
                       {tx.type} · {new Date(tx.createdAt).toLocaleDateString()}
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="text-right shrink-0 space-y-1">
                     <div
                       className={`font-bold ${tx.direction === 'IN' ? 'text-emerald-400' : 'text-white'
                         }`}

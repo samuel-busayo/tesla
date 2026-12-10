@@ -43,19 +43,19 @@ export default function StatementsPage() {
         </p>
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-5">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-5">
         <div className="flex items-center gap-3">
-          <FileSpreadsheet size={20} className="text-[#E82127]" />
+          <FileSpreadsheet size={20} className="text-[#E82127] shrink-0" />
           <h2 className="font-bold text-base text-white">Statement Filter Parameters</h2>
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4">
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <label className="text-xs font-semibold text-zinc-300">Currency</label>
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="">All Currencies</option>
               <option value="USD">USD</option>
@@ -64,38 +64,38 @@ export default function StatementsPage() {
               <option value="NGN">NGN</option>
             </select>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <label className="text-xs font-semibold text-zinc-300">From Date</label>
             <input
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             <label className="text-xs font-semibold text-zinc-300">To Date</label>
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             onClick={() => downloadStatement('pdf')}
             disabled={downloading}
-            className="px-6 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center gap-2"
+            className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center justify-center gap-2"
           >
             <Download size={15} /> Download PDF Statement
           </button>
           <button
             onClick={() => downloadStatement('csv')}
             disabled={downloading}
-            className="px-6 py-3 rounded-xl bg-[#18181E] border border-zinc-700 text-white text-xs font-bold flex items-center gap-2"
+            className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-[#18181E] border border-zinc-700 text-white text-xs font-bold flex items-center justify-center gap-2"
           >
             <Download size={15} /> Download CSV Ledger
           </button>

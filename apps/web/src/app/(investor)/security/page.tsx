@@ -103,10 +103,10 @@ export default function SecurityPage() {
       </div>
 
       {/* TOTP 2FA */}
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <KeyRound size={18} className="text-[#E82127]" />
+            <KeyRound size={18} className="text-[#E82127] shrink-0" />
             <h2 className="font-bold text-base text-white">Two-Factor Authentication (TOTP)</h2>
           </div>
           <span
@@ -136,39 +136,39 @@ export default function SecurityPage() {
         )}
 
         {user?.twoFactorEnabled ? (
-          <form onSubmit={handleDisable2fa} className="grid sm:grid-cols-3 gap-3 items-end pt-2">
+          <form onSubmit={handleDisable2fa} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-2">
             <input
               required
               type="password"
               placeholder="Current Password"
               value={disableForm.password}
               onChange={(e) => setDisableForm((p) => ({ ...p, password: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <input
               required
               placeholder="6-digit TOTP or backup code"
               value={disableForm.code}
               onChange={(e) => setDisableForm((p) => ({ ...p, code: e.target.value }))}
-              className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
             <button
               type="submit"
-              className="py-2.5 rounded-xl bg-[#E82127]/20 border border-[#E82127]/40 text-[#FF3B41] text-xs font-bold"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#E82127]/20 border border-[#E82127]/40 text-[#FF3B41] text-xs font-bold"
             >
               Disable 2FA (24h Hold)
             </button>
           </form>
         ) : setupData ? (
-          <div className="grid sm:grid-cols-2 gap-6 items-center pt-2">
-            <div className="space-y-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center pt-2">
+            <div className="flex flex-col items-center sm:items-start space-y-2 text-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={setupData.qrCodeDataUrl}
                 alt="TOTP QR Code"
                 className="w-40 h-40 rounded-xl bg-white p-2"
               />
-              <div className="text-zinc-400">
+              <div className="text-zinc-400 text-center sm:text-left break-all">
                 Manual key: <code className="text-white font-mono">{setupData.manualEntryKey}</code>
               </div>
             </div>
@@ -181,9 +181,9 @@ export default function SecurityPage() {
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value)}
                 placeholder="123456"
-                className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+                className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
               />
-              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold">
+              <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold">
                 Verify &amp; Activate 2FA
               </button>
             </form>
@@ -191,7 +191,7 @@ export default function SecurityPage() {
         ) : (
           <button
             onClick={handleStart2fa}
-            className="px-5 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center gap-2"
+            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold flex items-center justify-center gap-2"
           >
             <ShieldCheck size={15} /> Enable Authenticator 2FA
           </button>
@@ -201,19 +201,19 @@ export default function SecurityPage() {
       {/* Password Change */}
       <form
         onSubmit={handleChangePassword}
-        className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
+        className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
       >
         <h2 className="font-bold text-base text-white flex items-center gap-2">
-          <Lock size={17} className="text-[#E82127]" /> Change Password
+          <Lock size={17} className="text-[#E82127] shrink-0" /> Change Password
         </h2>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
             required
             type="password"
             placeholder="Current Password"
             value={passwords.currentPassword}
             onChange={(e) => setPasswords((p) => ({ ...p, currentPassword: e.target.value }))}
-            className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+            className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
           <input
             required
@@ -221,18 +221,18 @@ export default function SecurityPage() {
             placeholder="New Password"
             value={passwords.newPassword}
             onChange={(e) => setPasswords((p) => ({ ...p, newPassword: e.target.value }))}
-            className="bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-2.5"
+            className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
           />
-          <button type="submit" className="py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white hover:border-[#E82127]">
+          <button type="submit" className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#18181E] border border-zinc-700 text-xs font-bold text-white hover:border-[#E82127]">
             Update Password
           </button>
         </div>
       </form>
 
       {/* Active Sessions */}
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <h2 className="font-bold text-base text-white flex items-center gap-2">
-          <Laptop size={17} className="text-[#E82127]" /> Active Sessions
+          <Laptop size={17} className="text-[#E82127] shrink-0" /> Active Sessions
         </h2>
         {isLoading ? (
           <SkeletonRows count={2} />
@@ -241,20 +241,21 @@ export default function SecurityPage() {
             {sessions.map((s) => (
               <div
                 key={s.id}
-                className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-center justify-between text-xs"
+                className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 flex items-start sm:items-center justify-between gap-3 text-xs"
               >
-                <div>
-                  <div className="font-bold text-white">
+                <div className="min-w-0">
+                  <div className="font-bold text-white break-words">
                     {s.deviceName} {s.isCurrent && <span className="text-emerald-400">(Current)</span>}
                   </div>
-                  <div className="text-zinc-400">
+                  <div className="text-zinc-400 break-words">
                     IP: {s.ipAddress || 'Unknown'} · Last active {new Date(s.lastUsedAt).toLocaleString()}
                   </div>
                 </div>
                 {!s.isCurrent && (
                   <button
                     onClick={() => revokeSession(s.id)}
-                    className="p-2 rounded-lg border border-zinc-700 text-zinc-300 hover:text-[#FF3B41]"
+                    aria-label="Revoke session"
+                    className="min-w-[40px] min-h-[40px] p-2 rounded-lg border border-zinc-700 text-zinc-300 hover:text-[#FF3B41] flex items-center justify-center shrink-0"
                   >
                     <Trash2 size={14} />
                   </button>

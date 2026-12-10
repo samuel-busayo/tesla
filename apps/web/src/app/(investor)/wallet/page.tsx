@@ -105,8 +105,8 @@ export default function WalletPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {overview.wallets.map((w) => (
-          <div key={w.currency} className="p-5 rounded-2xl bg-[#121216] border border-zinc-800 space-y-2">
-            <div className="flex items-center justify-between">
+          <div key={w.currency} className="p-4 sm:p-5 rounded-2xl bg-[#121216] border border-zinc-800 space-y-2 min-w-0">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-zinc-400">{w.currency} WALLET</span>
               {w.currency === overview.primaryCurrency && (
                 <span className="px-2 py-0.5 rounded bg-[#E82127]/20 text-[#FF3B41] text-[10px] font-bold">
@@ -114,7 +114,7 @@ export default function WalletPage() {
                 </span>
               )}
             </div>
-            <div className="text-2xl font-black text-white">
+            <div className="text-xl sm:text-2xl font-black text-white break-words">
               {formatMinorUnits(w.availableBalance.amount, w.currency)}
             </div>
             <div className="text-[11px] text-zinc-400">
@@ -126,19 +126,19 @@ export default function WalletPage() {
       </div>
 
       {/* Atomic FX Swap */}
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <div className="flex items-center gap-2">
-          <ArrowRightLeft size={18} className="text-[#E82127]" />
+          <ArrowRightLeft size={18} className="text-[#E82127] shrink-0" />
           <h2 className="font-bold text-base text-white">Instant Double-Entry Currency Conversion</h2>
         </div>
 
-        <form onSubmit={handleConvert} className="grid sm:grid-cols-4 gap-4 items-end">
+        <form onSubmit={handleConvert} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-zinc-300">From Currency</label>
             <select
               value={fromCurr}
               onChange={(e) => setFromCurr(e.target.value as 'USD' | 'EUR' | 'GBP' | 'NGN')}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-3"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-3"
             >
               {(['USD', 'EUR', 'GBP', 'NGN'] as const).map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -150,7 +150,7 @@ export default function WalletPage() {
             <select
               value={toCurr}
               onChange={(e) => setToCurr(e.target.value as 'USD' | 'EUR' | 'GBP' | 'NGN')}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-3"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-3"
             >
               {(['USD', 'EUR', 'GBP', 'NGN'] as const).map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -166,13 +166,13 @@ export default function WalletPage() {
               required
               value={majorAmount}
               onChange={(e) => setMajorAmount(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-xs text-white px-3 py-3"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-3"
             />
           </div>
           <button
             type="submit"
             disabled={converting || !activePair}
-            className="py-3 rounded-xl bg-[#E82127] text-white font-bold text-xs hover:bg-[#C4181D] disabled:opacity-50"
+            className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[#E82127] text-white font-bold text-xs hover:bg-[#C4181D] disabled:opacity-50"
           >
             {converting
               ? 'Converting...'
@@ -184,9 +184,39 @@ export default function WalletPage() {
       </div>
 
       {/* Double-Entry Ledger Entries */}
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <h2 className="font-bold text-base text-white">Immutable Wallet Ledger Entries</h2>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Cards */}
+        <div className="md:hidden space-y-3">
+          {entries.map((e) => (
+            <div key={e.id} className="p-3.5 rounded-xl bg-[#18181E] border border-zinc-800 space-y-2 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-mono text-[11px] text-zinc-400 truncate">{e.reference}</div>
+                  <div className="font-bold text-white mt-0.5">{e.description}</div>
+                </div>
+                <span
+                  className={`font-bold shrink-0 text-right ${
+                    e.entryType === 'CREDIT' ? 'text-emerald-400' : 'text-[#FF3B41]'
+                  }`}
+                >
+                  {e.entryType === 'CREDIT' ? '+' : '-'}
+                  {formatMinorUnits(e.amount, e.currency)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 pt-2 border-t border-zinc-800/70">
+                <span>
+                  Bal: {e.balanceAfter !== null ? formatMinorUnits(e.balanceAfter, e.currency) : '—'}
+                </span>
+                <span>{new Date(e.createdAt).toLocaleString()}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-zinc-800 text-zinc-400 text-[10px] uppercase">
@@ -212,13 +242,13 @@ export default function WalletPage() {
                     </span>
                   </td>
                   <td className="py-3 text-zinc-300">{e.description}</td>
-                  <td className="py-3 font-bold text-white">
+                  <td className="py-3 font-bold text-white whitespace-nowrap">
                     {formatMinorUnits(e.amount, e.currency)}
                   </td>
-                  <td className="py-3 text-zinc-300">
+                  <td className="py-3 text-zinc-300 whitespace-nowrap">
                     {e.balanceAfter !== null ? formatMinorUnits(e.balanceAfter, e.currency) : '—'}
                   </td>
-                  <td className="py-3 text-zinc-400">{new Date(e.createdAt).toLocaleString()}</td>
+                  <td className="py-3 text-zinc-400 whitespace-nowrap">{new Date(e.createdAt).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

@@ -97,10 +97,10 @@ export default function ProfilePage() {
 
       <form
         onSubmit={handleSaveProfile}
-        className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
+        className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
       >
         <h2 className="font-bold text-base text-white flex items-center gap-2">
-          <UserCircle size={18} className="text-[#E82127]" /> Personal, Tax &amp; Beneficiary Details
+          <UserCircle size={18} className="text-[#E82127] shrink-0" /> Personal, Tax &amp; Beneficiary Details
         </h2>
 
         <div className="grid sm:grid-cols-2 gap-4 text-xs">
@@ -110,7 +110,7 @@ export default function ProfilePage() {
               required
               value={profileForm.firstName}
               onChange={(e) => setProfileForm((p) => ({ ...p, firstName: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
           <div className="space-y-1">
@@ -119,7 +119,7 @@ export default function ProfilePage() {
               required
               value={profileForm.lastName}
               onChange={(e) => setProfileForm((p) => ({ ...p, lastName: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
           <div className="space-y-1">
@@ -127,7 +127,7 @@ export default function ProfilePage() {
             <select
               value={profileForm.primaryCurrency}
               onChange={(e) => setProfileForm((p) => ({ ...p, primaryCurrency: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
@@ -140,7 +140,7 @@ export default function ProfilePage() {
             <input
               value={profileForm.taxResidency}
               onChange={(e) => setProfileForm((p) => ({ ...p, taxResidency: e.target.value }))}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
           <div className="space-y-1">
@@ -149,7 +149,7 @@ export default function ProfilePage() {
               value={profileForm.beneficiaryName}
               onChange={(e) => setProfileForm((p) => ({ ...p, beneficiaryName: e.target.value }))}
               placeholder="Next of kin"
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
           <div className="space-y-1">
@@ -160,7 +160,7 @@ export default function ProfilePage() {
                 setProfileForm((p) => ({ ...p, beneficiaryRelationship: e.target.value }))
               }
               placeholder="Spouse / Sibling / Parent"
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             />
           </div>
         </div>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="px-6 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-[#E82127] text-white text-xs font-bold"
         >
           {savingProfile ? 'Saving...' : 'Save Profile'}
         </button>
@@ -176,10 +176,10 @@ export default function ProfilePage() {
 
       <form
         onSubmit={handleSaveSuitability}
-        className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
+        className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4"
       >
         <h2 className="font-bold text-base text-white flex items-center gap-2">
-          <ShieldCheck size={18} className="text-emerald-400" /> Investor Risk &amp; Suitability Questionnaire
+          <ShieldCheck size={18} className="text-emerald-400 shrink-0" /> Investor Risk &amp; Suitability Questionnaire
         </h2>
 
         <div className="grid sm:grid-cols-3 gap-4 text-xs">
@@ -190,7 +190,7 @@ export default function ProfilePage() {
               onChange={(e) =>
                 setRiskTolerance(e.target.value as 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE')
               }
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="CONSERVATIVE">Conservative</option>
               <option value="MODERATE">Moderate</option>
@@ -202,7 +202,7 @@ export default function ProfilePage() {
             <select
               value={horizon}
               onChange={(e) => setHorizon(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="SHORT_TERM">Short Term (&lt; 6 mos)</option>
               <option value="MEDIUM_TERM">Medium Term (6–24 mos)</option>
@@ -214,7 +214,7 @@ export default function ProfilePage() {
             <select
               value={sourceOfFunds}
               onChange={(e) => setSourceOfFunds(e.target.value)}
-              className="w-full bg-[#18181E] border border-zinc-800 rounded-xl text-white px-3 py-2.5"
+              className="w-full min-h-[44px] bg-[#18181E] border border-zinc-800 rounded-xl text-base sm:text-xs text-white px-3 py-2.5"
             >
               <option value="EMPLOYMENT_AND_SAVINGS">Employment &amp; Savings</option>
               <option value="BUSINESS_INCOME">Business Income</option>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={savingSuitability}
-          className="px-6 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-white text-xs font-bold hover:border-[#E82127]"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-[#18181E] border border-zinc-700 text-white text-xs font-bold hover:border-[#E82127]"
         >
           {savingSuitability ? 'Updating...' : 'Update Suitability Profile'}
         </button>

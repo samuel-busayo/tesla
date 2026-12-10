@@ -43,17 +43,17 @@ export default function PortfolioPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white">Portfolio Analytics</h1>
           <p className="text-xs text-zinc-400">Multi-currency valuation, asset allocation &amp; historical curves</p>
         </div>
-        <div className="flex gap-1.5 bg-[#121216] p-1 rounded-xl border border-zinc-800">
+        <div className="grid grid-cols-4 sm:flex w-full sm:w-auto gap-1.5 bg-[#121216] p-1 rounded-xl border border-zinc-800">
           {(['7D', '30D', '90D', '1Y'] as const).map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+              className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold text-center ${
                 range === r ? 'bg-[#E82127] text-white' : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -73,9 +73,9 @@ export default function PortfolioPage() {
         <StatCard label="Total Lifetime Positions" value={String(summary.totalInvestments)} />
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <h2 className="font-bold text-base text-white">Historical Portfolio Value ({range})</h2>
-        <div className="h-72 w-full">
+        <div className="h-56 sm:h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={perf}>
               <defs>
@@ -95,7 +95,7 @@ export default function PortfolioPage() {
         </div>
       </div>
 
-      <div className="p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-[#121216] border border-zinc-800 space-y-4">
         <h2 className="font-bold text-base text-white">Balances by Currency</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {summary.wallets.map((w) => (
